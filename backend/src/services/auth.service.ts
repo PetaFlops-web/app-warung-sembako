@@ -51,7 +51,6 @@ export async function loginUser(input: loginUserInput): Promise<UserLoginRespons
   const session = await createSession({ id: user.id, role: user.role });
 
   return {
-    id_pengguna: user.id,
     token_akses: session.tokenAkses,
     token_penyegaran: session.tokenPenyegaran,
   };

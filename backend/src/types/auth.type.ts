@@ -5,7 +5,6 @@ export interface  UserRegisterResponse {
 }
 
 export interface UserLoginResponse {
-  id_pengguna: number;
   token_akses: string;
   token_penyegaran: string;
 }

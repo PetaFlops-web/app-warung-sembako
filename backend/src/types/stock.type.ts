@@ -2,7 +2,6 @@ import type { StockStatus } from '../utils/helpers/stock-status.ts';
 
 export type MovementType = 'INITIAL' | 'IN' | 'OUT' | 'ADJUSTMENT';
 
-
 export interface RestockProductRow {
   id: string;
   name: string;
