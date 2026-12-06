@@ -1,9 +1,9 @@
-import { useId, useState, type ChangeEvent } from 'react';
+import { useId, useState, type ChangeEvent, type InputHTMLAttributes } from 'react';
 
 export interface TextFieldProps {
   label: string;
   name: string;
-  type?: 'text' | 'email' | 'password';
+  type?: 'text' | 'email' | 'password' | 'number' | 'search';
   id?: string;
   value: string;
   onChange: (event: ChangeEvent<HTMLInputElement>) => void;
@@ -13,6 +13,10 @@ export interface TextFieldProps {
   disabled?: boolean;
   required?: boolean;
   autoComplete?: string;
+  inputMode?: InputHTMLAttributes<HTMLInputElement>['inputMode'];
+  min?: number | string;
+  step?: number | string;
+  maxLength?: number;
   className?: string;
 }
 
@@ -29,6 +33,10 @@ export function TextField({
   disabled = false,
   required = false,
   autoComplete,
+  inputMode,
+  min,
+  step,
+  maxLength,
   className = '',
 }: TextFieldProps) {
   const generatedId = useId();
@@ -70,6 +78,10 @@ export function TextField({
           disabled={disabled}
           required={required}
           autoComplete={autoComplete}
+          inputMode={inputMode}
+          min={min}
+          step={step}
+          maxLength={maxLength}
           aria-invalid={hasError}
           aria-describedby={describedBy}
           className={`h-control w-full rounded-control border bg-surface px-3 text-body text-main-text placeholder:text-secondary-text transition-colors focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-60 ${isPassword ? 'pr-10' : ''} ${borderClasses}`}

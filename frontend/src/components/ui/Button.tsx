@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary';
+  variant?: 'primary' | 'secondary' | 'danger';
   isLoading?: boolean;
   loadingText?: string;
   fullWidth?: boolean;
@@ -25,7 +25,9 @@ export function Button({
   const variantClasses =
     variant === 'secondary'
       ? 'border border-border bg-surface text-main-text hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
-      : 'bg-primary text-surface hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
+      : variant === 'danger'
+        ? 'bg-stock-out text-surface hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stock-out'
+        : 'bg-primary text-surface hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 
   const widthClass = fullWidth ? 'w-full' : '';
 
