@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary';
+  variant?: 'primary' | 'secondary';
   isLoading?: boolean;
   loadingText?: string;
   fullWidth?: boolean;
@@ -21,10 +21,11 @@ export function Button({
 }: ButtonProps) {
   const isDisabled = disabled || isLoading;
 
+  // Menentukan kelas gaya tombol berdasarkan varian yang dipilih.
   const variantClasses =
-    variant === 'primary'
-      ? 'bg-primary text-surface hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
-      : '';
+    variant === 'secondary'
+      ? 'border border-border bg-surface text-main-text hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
+      : 'bg-primary text-surface hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 
   const widthClass = fullWidth ? 'w-full' : '';
 
