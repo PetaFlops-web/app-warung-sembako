@@ -1,0 +1,21 @@
+
+# Python virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Environment variables
+.env
+
+# Temporary files
+*.log
+.DS_Store
+
+# Model artifacts (uncomment if models should not be committed)
+# models/*.pkl
