@@ -1,4 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react';
+import { Menu } from 'lucide-react';
 import { DesktopSidebar } from './DesktopSidebar';
 import { MobileNavigationDrawer } from './MobileNavigationDrawer';
 import type { NavigationKey, UserRole } from './navigationItems';
@@ -37,7 +38,7 @@ export function ApplicationLayout({
   };
 
   return (
-    <div className="flex min-h-screen bg-background text-main-text">
+    <div className="flex min-h-screen bg-background text-text-primary">
       <DesktopSidebar
         activeNavKey={activeNavKey}
         userRole={userRole}
@@ -54,46 +55,33 @@ export function ApplicationLayout({
               aria-label="Buka menu navigasi"
               aria-expanded={isMobileDrawerOpen}
               aria-controls="mobile-navigation-drawer"
-              className="flex h-control w-control shrink-0 items-center justify-center rounded-control border border-border bg-surface text-main-text transition-colors hover:bg-background cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="flex h-control w-control shrink-0 items-center justify-center rounded-control border border-control-border-accessible bg-surface text-text-primary transition-colors hover:bg-surface-subtle cursor-pointer"
             >
-              <svg
-                className="h-5 w-5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <line x1="4" y1="6" x2="20" y2="6" />
-                <line x1="4" y1="12" x2="20" y2="12" />
-                <line x1="4" y1="18" x2="20" y2="18" />
-              </svg>
+              <Menu className="h-6 w-6" aria-hidden="true" />
             </button>
 
             <div className="min-w-0">
-              <p className="truncate text-caption text-secondary-text">
+              <p className="truncate text-caption text-text-secondary">
                 Warung Sembako
               </p>
-              <p className="truncate text-label text-main-text">Mbak Hesti</p>
+              <p className="truncate text-label text-text-primary">Mbak Hesti</p>
             </div>
           </div>
 
           <div className="shrink-0 text-right">
-            <p className="text-label text-main-text">{userName}</p>
-            <p className="text-caption text-secondary-text">{userRole}</p>
+            <p className="text-label text-text-primary">{userName}</p>
+            <p className="text-caption text-text-secondary">{userRole}</p>
           </div>
         </header>
 
         <header className="hidden h-16 items-center justify-between border-b border-border bg-surface px-page-margin lg:flex">
-          <p className="text-body font-medium text-main-text">{pageTitle}</p>
+          <p className="text-body font-medium text-text-primary">{pageTitle}</p>
 
           <div className="flex items-center gap-2.5">
-            <span className="text-body font-medium text-main-text">
+            <span className="text-body font-medium text-text-primary">
               {userName}
             </span>
-            <span className="rounded-control border border-border bg-background px-2.5 py-0.5 text-caption font-semibold text-secondary-text">
+            <span className="rounded-pill border border-border bg-primary-soft px-2.5 py-0.5 text-caption font-semibold text-primary">
               {userRole}
             </span>
           </div>

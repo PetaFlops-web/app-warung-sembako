@@ -1,9 +1,26 @@
 import { useEffect, useRef, type KeyboardEvent, type RefObject } from 'react';
 import {
+  ArrowLeftRight,
+  ClipboardList,
+  LayoutDashboard,
+  Package,
+  Shapes,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
+import {
   NAVIGATION_ITEMS,
   type NavigationKey,
   type UserRole,
 } from './navigationItems';
+
+const NAV_ICONS: Record<NavigationKey, LucideIcon> = {
+  dashboard: LayoutDashboard,
+  categories: Shapes,
+  products: Package,
+  'stock-movements': ArrowLeftRight,
+  'restock-list': ClipboardList,
+};
 
 // Props untuk drawer navigasi modal pada viewport mobile.
 export interface MobileNavigationDrawerProps {
@@ -172,8 +189,8 @@ export function MobileNavigationDrawer({
         <div>
           <div className="mb-8 flex items-start justify-between gap-3">
             <div>
-              <p className="text-caption text-secondary-text">Warung Sembako</p>
-              <p id="mobile-drawer-title" className="text-heading-3 text-main-text">
+              <p className="text-caption text-text-secondary">Warung Sembako</p>
+              <p id="mobile-drawer-title" className="text-heading-section text-text-primary">
                 Mbak Hesti
               </p>
             </div>
@@ -183,32 +200,21 @@ export function MobileNavigationDrawer({
               type="button"
               onClick={onClose}
               aria-label="Tutup menu navigasi"
-              className="flex h-control w-control shrink-0 items-center justify-center rounded-control border border-border bg-surface text-main-text transition-colors hover:bg-background cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="flex h-control w-control shrink-0 items-center justify-center rounded-control border border-control-border-accessible bg-surface text-text-primary transition-colors hover:bg-surface-subtle cursor-pointer"
             >
-              <svg
-                className="h-5 w-5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
+              <X className="h-6 w-6" aria-hidden="true" />
             </button>
           </div>
 
           <nav aria-label="Navigasi utama mobile">
-            <p className="mb-3 text-caption uppercase tracking-wider text-secondary-text">
+            <p className="mb-3 text-caption uppercase tracking-wider text-text-muted">
               NAVIGASI UTAMA
             </p>
             <ul className="flex flex-col gap-1">
               {NAVIGATION_ITEMS.map((item) => {
                 // Menandai item navigasi yang sedang aktif.
                 const isActive = item.key === activeNavKey;
+                const Icon = NAV_ICONS[item.key];
 
                 return (
                   <li key={item.key}>
@@ -216,17 +222,13 @@ export function MobileNavigationDrawer({
                       type="button"
                       onClick={() => handleSelectItem(item.key)}
                       aria-current={isActive ? 'page' : undefined}
-                      className={`flex h-control w-full items-center gap-3 rounded-control px-3 text-left text-body transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                      className={`flex h-control w-full items-center gap-3 rounded-control px-3 text-left text-body transition-colors cursor-pointer ${
                         isActive
                           ? 'bg-primary-soft font-semibold text-primary'
-                          : 'text-main-text hover:bg-background'
+                          : 'text-text-primary hover:bg-surface-subtle'
                       }`}
                     >
-                      {isActive && (
-                        <span aria-hidden="true" className="text-primary">
-                          —
-                        </span>
-                      )}
+                      <Icon className="h-6 w-6 shrink-0" aria-hidden="true" />
                       <span>{item.label}</span>
                     </button>
                   </li>
@@ -237,10 +239,10 @@ export function MobileNavigationDrawer({
         </div>
 
         <div className="border-t border-border pt-4">
-          <p className="text-label text-main-text">
+          <p className="text-label text-text-primary">
             {userName} · {userRole}
           </p>
-          <p className="mt-1 text-caption text-secondary-text">
+          <p className="mt-1 text-caption text-text-secondary">
             Navigasi sama untuk OWNER dan KEEPER. Tindakan sesuai hak akses.
           </p>
         </div>

@@ -101,17 +101,17 @@ export function LoginPage() {
   };
 
   return (
-    <main className="min-h-screen bg-background px-4 py-8 text-main-text flex items-center justify-center sm:px-6">
+    <main className="min-h-screen bg-background px-4 py-8 text-text-primary flex items-center justify-center sm:px-6">
       <div className="w-full max-w-[420px] flex flex-col gap-6">
         <header className="flex flex-col items-start gap-2">
-          <span className="inline-flex items-center rounded-control bg-primary-soft px-2.5 py-1 text-caption text-primary">
+          <span className="inline-flex items-center rounded-pill bg-primary-soft px-2.5 py-1 text-caption text-primary">
             DATA SIMULASI
           </span>
           <div>
-            <h1 className="text-heading-2 text-main-text">
+            <h1 className="text-heading-page text-text-primary">
               Warung Sembako Mbak Hesti
             </h1>
-            <p className="mt-1 text-body text-secondary-text">
+            <p className="mt-1 text-body text-text-secondary">
               Pengelolaan stok dan daftar restock barang
             </p>
           </div>
@@ -122,10 +122,10 @@ export function LoginPage() {
           className="rounded-dialog border border-border bg-surface p-6 sm:p-8"
         >
           <div className="mb-6">
-            <h2 id="login-heading" className="text-heading-3 text-main-text">
+            <h2 id="login-heading" className="text-heading-section text-text-primary">
               Masuk ke Aplikasi
             </h2>
-            <p className="mt-1 text-body text-secondary-text">
+            <p className="mt-1 text-body text-text-secondary">
               Gunakan akun pemilik atau penjaga warung yang sudah terdaftar.
             </p>
           </div>
@@ -133,7 +133,7 @@ export function LoginPage() {
           {formError && (
             <div
               role="alert"
-              className="mb-6 rounded-control border border-stock-out/30 bg-stock-out/5 px-3.5 py-2.5 text-body text-stock-out"
+              className="mb-6 rounded-large border border-feedback-danger/30 bg-feedback-danger-bg px-3.5 py-2.5 text-body text-feedback-danger"
             >
               {formError}
             </div>
@@ -142,7 +142,7 @@ export function LoginPage() {
           {simulatedSession && (
             <div
               role="status"
-              className="mb-6 rounded-control border border-stock-normal/30 bg-stock-normal/5 px-3.5 py-2.5 text-body text-stock-normal"
+              className="mb-6 rounded-large border border-feedback-success/30 bg-feedback-success-bg px-3.5 py-2.5 text-body text-feedback-success"
             >
               Simulasi login berhasil sebagai{' '}
               <span className="font-semibold">{simulatedSession.name}</span> (
@@ -204,21 +204,21 @@ export function LoginPage() {
             </Button>
           </form>
 
-          <footer className="mt-6 border-t border-border pt-4 text-caption text-secondary-text space-y-1.5">
+          <footer className="mt-6 border-t border-border pt-4 text-caption text-text-secondary space-y-1.5">
             <p>
               Tidak ada registrasi publik. Akun dikelola oleh pemilik warung.
             </p>
             <p>
               Akun uji simulasi:{' '}
-              <span className="font-semibold text-main-text">
+              <span className="font-semibold text-text-primary">
                 owner@warung.id
               </span>{' '}
               atau{' '}
-              <span className="font-semibold text-main-text">
+              <span className="font-semibold text-text-primary">
                 keeper@warung.id
               </span>{' '}
               (sandi:{' '}
-              <span className="font-semibold text-main-text">warung123</span>).
+              <span className="font-semibold text-text-primary">warung123</span>).
             </p>
           </footer>
         </section>

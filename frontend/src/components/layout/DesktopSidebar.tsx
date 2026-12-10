@@ -1,8 +1,24 @@
 import {
+  ArrowLeftRight,
+  ClipboardList,
+  LayoutDashboard,
+  Package,
+  Shapes,
+  type LucideIcon,
+} from 'lucide-react';
+import {
   NAVIGATION_ITEMS,
   type NavigationKey,
   type UserRole,
 } from './navigationItems';
+
+const NAV_ICONS: Record<NavigationKey, LucideIcon> = {
+  dashboard: LayoutDashboard,
+  categories: Shapes,
+  products: Package,
+  'stock-movements': ArrowLeftRight,
+  'restock-list': ClipboardList,
+};
 
 // Props untuk sidebar navigasi persisten pada tampilan desktop.
 export interface DesktopSidebarProps {
@@ -34,18 +50,19 @@ export function DesktopSidebar({
     >
       <div className="p-6">
         <div className="mb-8">
-          <p className="text-caption text-secondary-text">Warung Sembako</p>
-          <p className="text-heading-3 text-main-text">Mbak Hesti</p>
+          <p className="text-caption text-text-secondary">Warung Sembako</p>
+          <p className="text-heading-section text-text-primary">Mbak Hesti</p>
         </div>
 
         <nav aria-label="Menu utama">
-          <p className="mb-3 text-caption uppercase tracking-wider text-secondary-text">
+          <p className="mb-3 text-caption uppercase tracking-wider text-text-muted">
             NAVIGASI UTAMA
           </p>
           <ul className="flex flex-col gap-1">
             {NAVIGATION_ITEMS.map((item) => {
               // Menandai item navigasi yang sedang aktif.
               const isActive = item.key === activeNavKey;
+              const Icon = NAV_ICONS[item.key];
 
               return (
                 <li key={item.key}>
@@ -53,17 +70,13 @@ export function DesktopSidebar({
                     type="button"
                     onClick={() => onNavSelect(item.key)}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`flex h-control w-full items-center gap-3 rounded-control px-3 text-left text-body transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                    className={`flex h-control w-full items-center gap-3 rounded-control px-3 text-left text-body transition-colors cursor-pointer ${
                       isActive
                         ? 'bg-primary-soft font-semibold text-primary'
-                        : 'text-main-text hover:bg-background'
+                        : 'text-text-primary hover:bg-surface-subtle'
                     }`}
                   >
-                    {isActive && (
-                      <span aria-hidden="true" className="text-primary">
-                        —
-                      </span>
-                    )}
+                    <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
                     <span>{item.label}</span>
                   </button>
                 </li>
@@ -74,8 +87,8 @@ export function DesktopSidebar({
       </div>
 
       <div className="border-t border-border p-6">
-        <p className="text-caption font-semibold text-main-text">{userRole}</p>
-        <p className="mt-1 text-caption text-secondary-text">
+        <p className="text-caption font-semibold text-text-primary">{userRole}</p>
+        <p className="mt-1 text-caption text-text-secondary">
           {getRoleFooterDescription(userRole)}
         </p>
       </div>

@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { Loader2 } from 'lucide-react';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'danger';
@@ -24,10 +25,10 @@ export function Button({
   // Menentukan kelas gaya tombol berdasarkan varian yang dipilih.
   const variantClasses =
     variant === 'secondary'
-      ? 'border border-border bg-surface text-main-text hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
+      ? 'border border-control-border-accessible bg-surface text-text-primary hover:bg-surface-subtle active:bg-border/40'
       : variant === 'danger'
-        ? 'bg-stock-out text-surface hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stock-out'
-        : 'bg-primary text-surface hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
+        ? 'bg-stock-out text-surface hover:opacity-90 active:opacity-80'
+        : 'bg-primary text-surface hover:bg-primary-hover active:opacity-95';
 
   const widthClass = fullWidth ? 'w-full' : '';
 
@@ -40,26 +41,7 @@ export function Button({
       {...rest}
     >
       {isLoading && (
-        <svg
-          className="h-4 w-4 animate-spin"
-          viewBox="0 0 24 24"
-          fill="none"
-          aria-hidden="true"
-        >
-          <circle
-            className="opacity-25"
-            cx="12"
-            cy="12"
-            r="10"
-            stroke="currentColor"
-            strokeWidth="4"
-          />
-          <path
-            className="opacity-75"
-            fill="currentColor"
-            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-          />
-        </svg>
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
       )}
       <span>{isLoading && loadingText ? loadingText : children}</span>
     </button>

@@ -1,4 +1,5 @@
 import { useId, type ChangeEvent } from 'react';
+import { ChevronDown } from 'lucide-react';
 
 export interface SelectOption {
   value: string;
@@ -43,12 +44,12 @@ export function SelectField({
   const describedBy = hasError ? errorId : helperText ? helperId : undefined;
 
   const borderClasses = hasError
-    ? 'border-stock-out focus:border-stock-out focus:ring-stock-out/20'
-    : 'border-border focus:border-primary focus:ring-primary/20';
+    ? 'border-stock-out focus:border-stock-out'
+    : 'border-control-border-accessible focus:border-primary';
 
   return (
     <div className={`flex flex-col gap-1.5 ${className}`.trim()}>
-      <label htmlFor={selectId} className="text-label text-main-text">
+      <label htmlFor={selectId} className="text-label text-text-primary">
         {label}
         {required && (
           <span className="ml-1 text-stock-out" aria-hidden="true">
@@ -67,7 +68,7 @@ export function SelectField({
           required={required}
           aria-invalid={hasError}
           aria-describedby={describedBy}
-          className={`h-control w-full appearance-none rounded-control border bg-surface px-3 pr-9 text-body text-main-text transition-colors focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-60 ${borderClasses}`}
+          className={`h-control w-full appearance-none rounded-control border bg-surface px-3 pr-9 text-body text-text-primary transition-colors disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:opacity-60 ${borderClasses}`}
         >
           {placeholder !== undefined && (
             <option value="">{placeholder}</option>
@@ -80,20 +81,10 @@ export function SelectField({
         </select>
 
         <span
-          className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-secondary-text"
+          className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-text-secondary"
           aria-hidden="true"
         >
-          <svg
-            className="h-4 w-4"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
+          <ChevronDown className="h-4 w-4" />
         </span>
       </div>
 

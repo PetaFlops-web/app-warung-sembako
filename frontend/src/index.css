@@ -1,36 +1,75 @@
 @import "tailwindcss";
 
 @theme static {
-  --color-primary: #315B63;
-  --color-primary-hover: #274B52;
-  --color-primary-soft: #E7EFF0;
-  --color-background: #F6F4EE;
+  /* Color Variables v2.0 — Brand */
+  --color-primary: #2563EB;
+  --color-primary-hover: #1D4ED8;
+  --color-primary-soft: #EFF6FF;
+
+  /* Color Variables v2.0 — Background & Surface */
+  --color-background: #F4F6F9;
   --color-surface: #FFFFFF;
-  --color-main-text: #252D30;
-  --color-secondary-text: #657175;
-  --color-accent: #C59A62;
-  --color-border: #E4E1D8;
+  --color-surface-subtle: #F8FAFC;
 
-  --color-stock-normal: #356247;
-  --color-stock-low: #805B20;
-  --color-stock-out: #A13F39;
-  --color-stock-untracked: #626B70;
+  /* Color Variables v2.0 — Text (termasuk alias v1.0 untuk kompatibilitas) */
+  --color-text-primary: #0F172A;
+  --color-text-secondary: #475569;
+  --color-text-muted: #64748B;
+  --color-main-text: #0F172A;
+  --color-secondary-text: #475569;
 
-  --font-sans: "Manrope", sans-serif;
+  /* Color Variables v2.0 — Border & Interactive */
+  --color-border: #E2E8F0;
+  --color-border-strong: #CBD5E1;
+  --color-interactive-focus: #93C5FD;
+  --color-accent: #2563EB;
 
-  --text-display: clamp(2.5rem, 2.2rem + 1vw, 3rem);
+  /* Accessibility Overrides (WCAG 2.1 non-text contrast >= 3:1) */
+  --color-focus-ring: #0F172A;
+  --color-control-border-accessible: #64748B;
+
+  /* Implementation-only Feedback Aliases (untuk alert/validasi non-stok) */
+  --color-feedback-danger: #B91C1C;
+  --color-feedback-danger-bg: #FEE2E2;
+  --color-feedback-success: #15803D;
+  --color-feedback-success-bg: #DCFCE7;
+
+  /* Color Variables v2.0 — Status Stok (Foreground & Background) */
+  --color-stock-normal: #15803D;
+  --color-stock-normal-bg: #DCFCE7;
+  --color-stock-low: #B45309;
+  --color-stock-low-bg: #FEF3C7;
+  --color-stock-out: #B91C1C;
+  --color-stock-out-bg: #FEE2E2;
+  --color-stock-untracked: #475569;
+  --color-stock-untracked-bg: #F1F5F9;
+
+  /* Typography v2.0 — Poppins */
+  --font-sans: "Poppins", sans-serif;
+
+  --text-display: 2rem;
+  --text-display--line-height: 2.5rem;
   --text-display--font-weight: 700;
 
-  --text-heading-1: 2rem;
-  --text-heading-1--line-height: 2.5rem;
+  --text-heading-page: 1.5rem;
+  --text-heading-page--line-height: 2rem;
+  --text-heading-page--font-weight: 700;
+
+  --text-heading-section: 1.125rem;
+  --text-heading-section--line-height: 1.625rem;
+  --text-heading-section--font-weight: 600;
+
+  /* Alias skala heading v1.0 agar layar existing tetap konsisten */
+  --text-heading-1: 1.5rem;
+  --text-heading-1--line-height: 2rem;
   --text-heading-1--font-weight: 700;
 
-  --text-heading-2: 1.5rem;
-  --text-heading-2--line-height: 2rem;
+  --text-heading-2: 1.25rem;
+  --text-heading-2--line-height: 1.75rem;
   --text-heading-2--font-weight: 700;
 
-  --text-heading-3: 1.25rem;
-  --text-heading-3--line-height: 1.75rem;
+  --text-heading-3: 1.125rem;
+  --text-heading-3--line-height: 1.625rem;
   --text-heading-3--font-weight: 600;
 
   --text-body: 0.875rem;
@@ -49,21 +88,29 @@
   --text-caption--line-height: 1rem;
   --text-caption--font-weight: 500;
 
+  /* Layout Foundations v2.0 — Spacing, Radius & Elevation */
   --spacing: 0.25rem;
   --spacing-page-margin: 2rem;
-  --spacing-gutter: 1.5rem;
+  --spacing-gutter: 1rem;
   --spacing-control: 2.75rem;
   --spacing-table-row: 4rem;
   --spacing-sidebar: 15rem;
   --container-content: 75rem;
 
+  --radius-small: 0.25rem;
   --radius-control: 0.375rem;
+  --radius-large: 0.5rem;
   --radius-dialog: 0.75rem;
+  --radius-pill: 9999px;
+
+  --shadow-floating: 0 4px 12px 0 rgb(15 23 42 / 0.1);
 }
 
 @layer base {
   body {
     min-width: 320px;
+    background-color: var(--color-background);
+    color: var(--color-text-primary);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -71,5 +118,15 @@
 
   #root {
     min-height: 100vh;
+  }
+
+  /* Accessibility override: focus ring & control border dengan kontras >= 3:1 */
+  :where(button, a, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    border-color: var(--color-control-border-accessible);
   }
 }
