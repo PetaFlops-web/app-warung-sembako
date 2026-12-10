@@ -1,10 +1,5 @@
 import { Button } from '../../components/ui/Button';
-import {
-  formatRupiah,
-  formatStockQuantity,
-  getStockBadgeInfo,
-  type ProductItem,
-} from './productDummyData';
+import { formatRupiah, formatStockQuantity, getStockBadgeInfo, type ProductItem } from './productDummyData';
 
 export interface ProductDetailViewProps {
   product: ProductItem;
@@ -15,13 +10,7 @@ export interface ProductDetailViewProps {
 }
 
 // Tampilan detail produk responsif untuk OWNER dan KEEPER sesuai desain Figma.
-export function ProductDetailView({
-  product,
-  isOwner,
-  onBack,
-  onEdit,
-  onDelete,
-}: ProductDetailViewProps) {
+export function ProductDetailView({ product, isOwner, onBack, onEdit, onDelete }: ProductDetailViewProps) {
   const isTracked = product.jenis_persediaan === 'TRACKED';
   const stockBadge = getStockBadgeInfo(product);
 
@@ -51,25 +40,15 @@ export function ProductDetailView({
               DATA SIMULASI
             </span>
           </div>
-          <p className="text-body text-secondary-text">
-            Informasi produk dan status persediaan saat ini.
-          </p>
+          <p className="text-body text-secondary-text">Informasi produk dan status persediaan saat ini.</p>
         </div>
 
         {isOwner && (
           <div className="flex flex-col gap-3 sm:flex-row md:shrink-0">
-            <Button
-              variant="secondary"
-              onClick={() => onEdit(product)}
-              className="w-full sm:w-auto"
-            >
+            <Button variant="secondary" onClick={() => onEdit(product)} className="w-full sm:w-auto">
               Edit
             </Button>
-            <Button
-              variant="danger"
-              onClick={() => onDelete(product)}
-              className="w-full sm:w-auto"
-            >
+            <Button variant="danger" onClick={() => onDelete(product)} className="w-full sm:w-auto">
               Hapus
             </Button>
           </div>
@@ -81,11 +60,7 @@ export function ProductDetailView({
         <div className="rounded-dialog border border-border bg-surface p-6 lg:col-span-4">
           <div className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-control border border-border bg-background">
             {product.gambar_url ? (
-              <img
-                src={product.gambar_url}
-                alt={product.nama}
-                className="h-full w-full object-cover"
-              />
+              <img src={product.gambar_url} alt={product.nama} className="h-full w-full object-cover" />
             ) : (
               <div className="flex flex-col items-center gap-2 p-6 text-center text-secondary-text">
                 <svg
@@ -108,9 +83,7 @@ export function ProductDetailView({
           </div>
 
           <p className="mt-3 text-caption text-secondary-text">
-            {product.gambar_url
-              ? 'Pratinjau gambar lokal · data simulasi'
-              : 'Gambar ilustrasi · data simulasi'}
+            {product.gambar_url ? 'Pratinjau gambar lokal · data simulasi' : 'Gambar ilustrasi · data simulasi'}
           </p>
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -131,51 +104,37 @@ export function ProductDetailView({
           <dl className="mt-5 grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
             <div>
               <dt className="text-caption text-secondary-text">Kategori</dt>
-              <dd className="mt-1 text-body font-semibold text-main-text">
-                {product.kategori.nama}
-              </dd>
+              <dd className="mt-1 text-body font-semibold text-main-text">{product.kategori.nama}</dd>
             </div>
 
             <div>
               <dt className="text-caption text-secondary-text">Satuan</dt>
-              <dd className="mt-1 text-body font-semibold text-main-text">
-                {product.satuan}
-              </dd>
+              <dd className="mt-1 text-body font-semibold text-main-text">{product.satuan}</dd>
             </div>
 
             <div>
               <dt className="text-caption text-secondary-text">Harga jual</dt>
-              <dd className="mt-1 text-body font-semibold text-main-text">
-                {formatRupiah(product.harga_jual)}
-              </dd>
+              <dd className="mt-1 text-body font-semibold text-main-text">{formatRupiah(product.harga_jual)}</dd>
             </div>
 
             <div>
-              <dt className="text-caption text-secondary-text">
-                Jenis persediaan
-              </dt>
+              <dt className="text-caption text-secondary-text">Jenis persediaan</dt>
               <dd className="mt-1 text-body font-semibold text-main-text">
-                {isTracked
-                  ? 'Dipantau (TRACKED)'
-                  : 'Tidak Dipantau (NOT_TRACKED)'}
+                {isTracked ? 'Dipantau (TRACKED)' : 'Tidak Dipantau (NOT_TRACKED)'}
               </dd>
             </div>
 
             <div>
               <dt className="text-caption text-secondary-text">Stok saat ini</dt>
               <dd className="mt-1 text-body font-semibold text-main-text">
-                {isTracked
-                  ? `${formatStockQuantity(product.jumlah_stok)} ${product.satuan}`
-                  : '—'}
+                {isTracked ? `${formatStockQuantity(product.jumlah_stok)} ${product.satuan}` : '—'}
               </dd>
             </div>
 
             <div>
               <dt className="text-caption text-secondary-text">Stok minimum</dt>
               <dd className="mt-1 text-body font-semibold text-main-text">
-                {isTracked
-                  ? `${formatStockQuantity(product.stok_minimum)} ${product.satuan}`
-                  : '—'}
+                {isTracked ? `${formatStockQuantity(product.stok_minimum)} ${product.satuan}` : '—'}
               </dd>
             </div>
           </dl>

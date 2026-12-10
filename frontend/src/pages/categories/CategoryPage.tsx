@@ -1,19 +1,9 @@
 import { useState } from 'react';
 import { ApplicationLayout } from '../../components/layout/ApplicationLayout';
-import {
-  NAVIGATION_ITEMS,
-  type NavigationKey,
-  type UserRole,
-} from '../../components/layout/navigationItems';
+import { NAVIGATION_ITEMS, type NavigationKey, type UserRole } from '../../components/layout/navigationItems';
 import { Button } from '../../components/ui/Button';
-import {
-  CATEGORIES_DUMMY_PAYLOAD,
-  type CategoryItem,
-} from './categoriesDummyData';
-import {
-  CategoryFormModal,
-  type CategoryFormMode,
-} from './CategoryFormModal';
+import { CATEGORIES_DUMMY_PAYLOAD, type CategoryItem } from './categoriesDummyData';
+import { CategoryFormModal, type CategoryFormMode } from './CategoryFormModal';
 
 // Props untuk halaman Data Master Kategori yang menerima peran dan nama pengguna.
 export interface CategoryPageProps {
@@ -29,17 +19,13 @@ export function CategoryPage({
   initialCategories = CATEGORIES_DUMMY_PAYLOAD.data,
 }: CategoryPageProps) {
   // State daftar kategori simulasi dan pesan umpan balik aksesibel.
-  const [categories, setCategories] = useState<readonly CategoryItem[]>(
-    () => initialCategories,
-  );
+  const [categories, setCategories] = useState<readonly CategoryItem[]>(() => initialCategories);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
 
   // State modal form tambah/edit kategori.
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState<CategoryFormMode>('add');
-  const [selectedCategory, setSelectedCategory] = useState<CategoryItem | null>(
-    null,
-  );
+  const [selectedCategory, setSelectedCategory] = useState<CategoryItem | null>(null);
 
   const isOwner = userRole === 'OWNER';
 
@@ -91,7 +77,7 @@ export function CategoryPage({
       setCategories((prev) => [...prev, newCategory]);
       setIsModalOpen(false);
       setFeedbackMessage(
-        `Kategori "${newCategory.name}" ditambahkan ke daftar simulasi lokal (belum tersimpan ke backend).`,
+        `Kategori "${newCategory.name}" ditambahkan ke daftar simulasi lokal (belum tersimpan ke backend).`
       );
       return;
     }
@@ -101,15 +87,11 @@ export function CategoryPage({
       const requestPayload = { nama };
 
       setCategories((prev) =>
-        prev.map((item) =>
-          item.id === selectedCategory.id
-            ? { ...item, name: requestPayload.nama }
-            : item,
-        ),
+        prev.map((item) => (item.id === selectedCategory.id ? { ...item, name: requestPayload.nama } : item))
       );
       setIsModalOpen(false);
       setFeedbackMessage(
-        `Kategori "${requestPayload.nama}" diperbarui pada daftar simulasi lokal (belum tersimpan ke backend).`,
+        `Kategori "${requestPayload.nama}" diperbarui pada daftar simulasi lokal (belum tersimpan ke backend).`
       );
     }
   };
@@ -123,9 +105,7 @@ export function CategoryPage({
 
     const targetItem = NAVIGATION_ITEMS.find((item) => item.key === key);
     const targetLabel = targetItem ? targetItem.label : key;
-    setFeedbackMessage(
-      `Simulasi: navigasi ke menu "${targetLabel}" belum dihubungkan ke router.`,
-    );
+    setFeedbackMessage(`Simulasi: navigasi ke menu "${targetLabel}" belum dihubungkan ke router.`);
   };
 
   return (
@@ -143,18 +123,12 @@ export function CategoryPage({
               <h1 id="category-page-title" className="text-heading-1 text-main-text">
                 Kategori
               </h1>
-              <p className="mt-1 text-body text-secondary-text">
-                Kelola kategori untuk mengelompokkan produk warung.
-              </p>
+              <p className="mt-1 text-body text-secondary-text">Kelola kategori untuk mengelompokkan produk warung.</p>
             </div>
 
             {isOwner && categories.length > 0 && (
               <div className="hidden md:block">
-                <Button
-                  type="button"
-                  variant="primary"
-                  onClick={handleOpenAddModal}
-                >
+                <Button type="button" variant="primary" onClick={handleOpenAddModal}>
                   Tambah Kategori
                 </Button>
               </div>
@@ -163,12 +137,7 @@ export function CategoryPage({
 
           {isOwner && categories.length > 0 && (
             <div className="md:hidden">
-              <Button
-                type="button"
-                variant="primary"
-                fullWidth
-                onClick={handleOpenAddModal}
-              >
+              <Button type="button" variant="primary" fullWidth onClick={handleOpenAddModal}>
                 Tambah Kategori
               </Button>
             </div>
@@ -180,8 +149,7 @@ export function CategoryPage({
               ·
             </span>
             <span className="text-secondary-text">
-              Perubahan kategori bersifat simulasi lokal dan belum tersimpan ke
-              backend.
+              Perubahan kategori bersifat simulasi lokal dan belum tersimpan ke backend.
             </span>
           </div>
 
@@ -209,16 +177,10 @@ export function CategoryPage({
             className="rounded-dialog border border-border bg-surface px-6 py-12 text-center"
           >
             <h2 className="text-heading-3 text-main-text">Belum ada kategori</h2>
-            <p className="mt-1 text-body text-secondary-text">
-              Kategori produk belum tersedia.
-            </p>
+            <p className="mt-1 text-body text-secondary-text">Kategori produk belum tersedia.</p>
             {isOwner && (
               <div className="mt-5">
-                <Button
-                  type="button"
-                  variant="primary"
-                  onClick={handleOpenAddModal}
-                >
+                <Button type="button" variant="primary" onClick={handleOpenAddModal}>
                   Tambah Kategori
                 </Button>
               </div>
@@ -243,16 +205,10 @@ export function CategoryPage({
                 <tbody className="divide-y divide-border">
                   {categories.map((category) => (
                     <tr key={category.id} className="h-table-row">
-                      <td className="px-6 py-3 text-body text-main-text">
-                        {category.name}
-                      </td>
+                      <td className="px-6 py-3 text-body text-main-text">{category.name}</td>
                       {isOwner && (
                         <td className="px-6 py-3 text-right">
-                          <Button
-                            type="button"
-                            variant="secondary"
-                            onClick={() => handleOpenEditModal(category)}
-                          >
+                          <Button type="button" variant="secondary" onClick={() => handleOpenEditModal(category)}>
                             Edit
                           </Button>
                         </td>
@@ -265,13 +221,8 @@ export function CategoryPage({
 
             <ul className="divide-y divide-border rounded-dialog border border-border bg-surface md:hidden">
               {categories.map((category) => (
-                <li
-                  key={category.id}
-                  className="flex min-h-table-row items-center justify-between gap-3 px-4 py-3"
-                >
-                  <span className="min-w-0 truncate text-body text-main-text">
-                    {category.name}
-                  </span>
+                <li key={category.id} className="flex min-h-table-row items-center justify-between gap-3 px-4 py-3">
+                  <span className="min-w-0 truncate text-body text-main-text">{category.name}</span>
                   {isOwner && (
                     <Button
                       type="button"

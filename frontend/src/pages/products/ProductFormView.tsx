@@ -1,19 +1,9 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ChangeEvent,
-  type FormEvent,
-} from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Button } from '../../components/ui/Button';
 import { SelectField } from '../../components/ui/SelectField';
 import { TextField } from '../../components/ui/TextField';
 import type { CategoryItem } from '../categories/categoriesDummyData';
-import {
-  hasAtMostThreeDecimals,
-  type InventoryType,
-  type ProductItem,
-} from './productDummyData';
+import { hasAtMostThreeDecimals, type InventoryType, type ProductItem } from './productDummyData';
 
 export type ProductFormMode = 'add' | 'edit';
 
@@ -70,26 +60,16 @@ export function ProductFormView({
 }: ProductFormViewProps) {
   const isEdit = mode === 'edit';
 
-  const [nama, setNama] = useState(() =>
-    isEdit && initialProduct ? initialProduct.nama : '',
-  );
-  const [kategoriId, setKategoriId] = useState(() =>
-    isEdit && initialProduct ? initialProduct.kategori.id : '',
-  );
-  const [satuan, setSatuan] = useState(() =>
-    isEdit && initialProduct ? initialProduct.satuan : '',
-  );
-  const [hargaJual, setHargaJual] = useState(() =>
-    isEdit && initialProduct ? String(initialProduct.harga_jual) : '',
-  );
+  const [nama, setNama] = useState(() => (isEdit && initialProduct ? initialProduct.nama : ''));
+  const [kategoriId, setKategoriId] = useState(() => (isEdit && initialProduct ? initialProduct.kategori.id : ''));
+  const [satuan, setSatuan] = useState(() => (isEdit && initialProduct ? initialProduct.satuan : ''));
+  const [hargaJual, setHargaJual] = useState(() => (isEdit && initialProduct ? String(initialProduct.harga_jual) : ''));
   const [jenisPersediaan, setJenisPersediaan] = useState<InventoryType>(() =>
-    isEdit && initialProduct ? initialProduct.jenis_persediaan : 'TRACKED',
+    isEdit && initialProduct ? initialProduct.jenis_persediaan : 'TRACKED'
   );
   const [stokMinimum, setStokMinimum] = useState(() => {
     if (isEdit && initialProduct) {
-      return initialProduct.jenis_persediaan === 'NOT_TRACKED'
-        ? '0'
-        : String(initialProduct.stok_minimum);
+      return initialProduct.jenis_persediaan === 'NOT_TRACKED' ? '0' : String(initialProduct.stok_minimum);
     }
     return '';
   });
@@ -207,11 +187,7 @@ export function ProductFormView({
 
     const trimmedHarga = hargaJual.trim();
     const parsedHarga = Number(trimmedHarga);
-    if (
-      trimmedHarga.length === 0 ||
-      !Number.isInteger(parsedHarga) ||
-      parsedHarga < 0
-    ) {
+    if (trimmedHarga.length === 0 || !Number.isInteger(parsedHarga) || parsedHarga < 0) {
       nextErrors.hargaJual = 'Masukkan bilangan bulat Rupiah.';
     }
 
@@ -236,11 +212,7 @@ export function ProductFormView({
       const trimmedAwal = stokAwal.trim();
       if (trimmedAwal.length > 0) {
         const numericAwal = Number(trimmedAwal);
-        if (
-          !Number.isFinite(numericAwal) ||
-          numericAwal < 0 ||
-          !hasAtMostThreeDecimals(numericAwal)
-        ) {
+        if (!Number.isFinite(numericAwal) || numericAwal < 0 || !hasAtMostThreeDecimals(numericAwal)) {
           nextErrors.stokAwal = 'Gunakan maksimal 3 angka desimal.';
         } else {
           parsedStokAwal = numericAwal;
@@ -251,8 +223,7 @@ export function ProductFormView({
     if (
       !isEdit &&
       selectedFile !== null &&
-      (!ALLOWED_IMAGE_TYPES.has(selectedFile.type) ||
-        selectedFile.size > MAX_IMAGE_SIZE_BYTES)
+      (!ALLOWED_IMAGE_TYPES.has(selectedFile.type) || selectedFile.size > MAX_IMAGE_SIZE_BYTES)
     ) {
       nextErrors.gambar = 'Gunakan JPEG atau PNG dengan ukuran maksimal 5 MB.';
     }
@@ -273,7 +244,7 @@ export function ProductFormView({
         hargaJual: parsedHarga,
         jenisPersediaan,
         stokMinimum: parsedStokMinimum,
-        stokAwal: isEdit ? undefined : parsedStokAwal ?? 0,
+        stokAwal: isEdit ? undefined : (parsedStokAwal ?? 0),
         gambarFileName: isEdit ? undefined : selectedFileName,
         gambarPreviewUrl: isEdit ? undefined : previewUrl,
       },
@@ -315,16 +286,12 @@ export function ProductFormView({
         <span className="text-secondary-text" aria-hidden="true">
           /
         </span>
-        <span className="text-secondary-text">
-          {isEdit ? 'Edit produk' : 'Tambah produk'}
-        </span>
+        <span className="text-secondary-text">{isEdit ? 'Edit produk' : 'Tambah produk'}</span>
       </nav>
 
       <div className="space-y-1.5">
         <div className="flex flex-wrap items-center gap-2.5">
-          <h1 className="text-heading-1 text-main-text">
-            {isEdit ? 'Edit produk' : 'Tambah produk'}
-          </h1>
+          <h1 className="text-heading-1 text-main-text">{isEdit ? 'Edit produk' : 'Tambah produk'}</h1>
           <span className="inline-flex items-center rounded-control border border-accent/40 bg-accent/15 px-2.5 py-0.5 text-caption font-semibold text-main-text">
             DATA SIMULASI
           </span>
@@ -345,11 +312,7 @@ export function ProductFormView({
         </div>
       )}
 
-      <form
-        onSubmit={handleSubmit}
-        noValidate
-        className="rounded-dialog border border-border bg-surface p-6"
-      >
+      <form onSubmit={handleSubmit} noValidate className="rounded-dialog border border-border bg-surface p-6">
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           <TextField
             name="nama"
@@ -442,9 +405,7 @@ export function ProductFormView({
             }}
             placeholder="Contoh: 8"
             helperText={
-              isNotTracked
-                ? 'Otomatis 0 karena produk tidak dipantau.'
-                : 'Maksimal 3 angka desimal · jika dipantau.'
+              isNotTracked ? 'Otomatis 0 karena produk tidak dipantau.' : 'Maksimal 3 angka desimal · jika dipantau.'
             }
             error={errors.stokMinimum}
             required
@@ -477,10 +438,7 @@ export function ProductFormView({
 
           {!isEdit && (
             <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="product-image-input"
-                className="text-label text-main-text"
-              >
+              <label htmlFor="product-image-input" className="text-label text-main-text">
                 Upload gambar (opsional)
               </label>
 
@@ -502,9 +460,7 @@ export function ProductFormView({
                 >
                   Pilih gambar
                 </Button>
-                <span className="text-body text-secondary-text">
-                  {selectedFileName ?? 'Belum ada gambar'}
-                </span>
+                <span className="text-body text-secondary-text">{selectedFileName ?? 'Belum ada gambar'}</span>
                 {selectedFileName && (
                   <button
                     type="button"
@@ -522,18 +478,12 @@ export function ProductFormView({
                   {errors.gambar}
                 </p>
               ) : (
-                <p className="text-caption text-secondary-text">
-                  JPEG atau PNG · maksimal 5 MB
-                </p>
+                <p className="text-caption text-secondary-text">JPEG atau PNG · maksimal 5 MB</p>
               )}
 
               {previewUrl && (
                 <div className="mt-2 h-24 w-24 overflow-hidden rounded-control border border-border bg-background">
-                  <img
-                    src={previewUrl}
-                    alt="Pratinjau gambar produk"
-                    className="h-full w-full object-cover"
-                  />
+                  <img src={previewUrl} alt="Pratinjau gambar produk" className="h-full w-full object-cover" />
                 </div>
               )}
             </div>

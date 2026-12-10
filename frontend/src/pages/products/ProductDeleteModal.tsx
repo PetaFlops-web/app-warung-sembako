@@ -34,10 +34,7 @@ export function ProductDeleteModal({
       return;
     }
 
-    previousFocusRef.current =
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
     const focusTimer = window.requestAnimationFrame(() => {
       cancelButtonRef.current?.focus();
@@ -76,9 +73,7 @@ export function ProductDeleteModal({
       return;
     }
 
-    const focusableElements = Array.from(
-      dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-    );
+    const focusableElements = Array.from(dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
 
     if (focusableElements.length === 0) {
       event.preventDefault();
@@ -120,20 +115,13 @@ export function ProductDeleteModal({
         onKeyDown={handleDialogKeyDown}
         className="w-full max-w-md rounded-dialog border border-border bg-surface p-6"
       >
-        <h2
-          id="delete-product-modal-title"
-          className="text-heading-2 text-main-text"
-        >
+        <h2 id="delete-product-modal-title" className="text-heading-2 text-main-text">
           Hapus produk ini?
         </h2>
 
-        <p
-          id="delete-product-modal-description"
-          className="mt-3 text-body text-secondary-text"
-        >
-          <span className="font-semibold text-main-text">{product.nama}</span>{' '}
-          akan dinonaktifkan dan tidak lagi muncul di daftar produk (soft delete).
-          Data produk dan riwayat stok tetap tersimpan.
+        <p id="delete-product-modal-description" className="mt-3 text-body text-secondary-text">
+          <span className="font-semibold text-main-text">{product.nama}</span> akan dinonaktifkan dan tidak lagi muncul
+          di daftar produk (soft delete). Data produk dan riwayat stok tetap tersimpan.
         </p>
 
         <div className="mt-6 flex flex-col-reverse gap-3 md:flex-row md:justify-end">

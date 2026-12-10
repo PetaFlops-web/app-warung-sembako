@@ -1,11 +1,4 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ChangeEvent,
-  type FormEvent,
-  type KeyboardEvent,
-} from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent } from 'react';
 import { Button } from '../../components/ui/Button';
 import { TextField } from '../../components/ui/TextField';
 import type { CategoryItem } from './categoriesDummyData';
@@ -48,9 +41,7 @@ function CategoryFormContent({
   onSubmit,
 }: CategoryFormContentProps) {
   // State nilai input nama kategori dan pesan error validasi inline.
-  const [nameInput, setNameInput] = useState(() =>
-    mode === 'edit' && initialCategory ? initialCategory.name : '',
-  );
+  const [nameInput, setNameInput] = useState(() => (mode === 'edit' && initialCategory ? initialCategory.name : ''));
   const [errorMessage, setErrorMessage] = useState<string | undefined>(undefined);
 
   // Memperbarui nilai input sekaligus menghapus pesan error saat pengguna mengetik ulang.
@@ -119,12 +110,7 @@ function CategoryFormContent({
       />
 
       <div className="flex flex-col gap-3 md:flex-row md:justify-end">
-        <Button
-          type="button"
-          variant="secondary"
-          onClick={onClose}
-          className="w-full md:w-auto"
-        >
+        <Button type="button" variant="secondary" onClick={onClose} className="w-full md:w-auto">
           Batal
         </Button>
         <Button type="submit" variant="primary" className="w-full md:w-auto">
@@ -160,16 +146,11 @@ export function CategoryFormModal({
       return;
     }
 
-    previousFocusRef.current =
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
     // Mengarahkan fokus ke input nama kategori setelah dialog dirender.
     const focusTimer = window.requestAnimationFrame(() => {
-      const inputElement = dialogRef.current?.querySelector<HTMLInputElement>(
-        '#category-name-input',
-      );
+      const inputElement = dialogRef.current?.querySelector<HTMLInputElement>('#category-name-input');
       inputElement?.focus();
     });
 
@@ -211,9 +192,7 @@ export function CategoryFormModal({
       return;
     }
 
-    const focusableElements = Array.from(
-      dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-    );
+    const focusableElements = Array.from(dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
 
     // Mencegah error apabila tidak ada elemen yang dapat menerima fokus.
     if (focusableElements.length === 0) {
@@ -244,10 +223,7 @@ export function CategoryFormModal({
   const formKey = `${mode}-${initialCategory?.id ?? 'new'}`;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-main-text/75 p-4"
-      onClick={onClose}
-    >
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-main-text/75 p-4" onClick={onClose}>
       <div
         ref={dialogRef}
         role="dialog"

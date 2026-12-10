@@ -38,11 +38,7 @@ export const STOCK_STATUS_LABELS: Record<StockStatus, string> = {
 };
 
 // Menghitung status stok produk berdasarkan jenis persediaan dan ambang minimum.
-export function computeStockStatus(
-  stock: number,
-  minStock: number,
-  inventoryType: InventoryType,
-): StockStatus | null {
+export function computeStockStatus(stock: number, minStock: number, inventoryType: InventoryType): StockStatus | null {
   if (inventoryType === 'NOT_TRACKED') {
     return null;
   }
@@ -105,9 +101,7 @@ export function hasAtMostThreeDecimals(value: number): boolean {
   return Number.isFinite(value) && Math.abs(value * 1000 - Math.round(value * 1000)) < 1e-6;
 }
 
-const categoryMap = new Map(
-  CATEGORIES_DUMMY_PAYLOAD.data.map((cat) => [cat.name, { id: cat.id, nama: cat.name }]),
-);
+const categoryMap = new Map(CATEGORIES_DUMMY_PAYLOAD.data.map((cat) => [cat.name, { id: cat.id, nama: cat.name }]));
 
 function getCategoryRef(name: string): ProductCategoryRef {
   return categoryMap.get(name) ?? { id: 'sim-cat-unknown', nama: name };

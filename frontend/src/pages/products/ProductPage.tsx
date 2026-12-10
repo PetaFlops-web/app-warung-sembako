@@ -1,10 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { ApplicationLayout } from '../../components/layout/ApplicationLayout';
-import {
-  NAVIGATION_ITEMS,
-  type NavigationKey,
-  type UserRole,
-} from '../../components/layout/navigationItems';
+import { NAVIGATION_ITEMS, type NavigationKey, type UserRole } from '../../components/layout/navigationItems';
 import { Button } from '../../components/ui/Button';
 import { SelectField } from '../../components/ui/SelectField';
 import { TextField } from '../../components/ui/TextField';
@@ -21,10 +17,7 @@ import {
   type ProductItem,
   type StockStatus,
 } from './productDummyData';
-import {
-  ProductFormView,
-  type ProductFormSubmitValues,
-} from './ProductFormView';
+import { ProductFormView, type ProductFormSubmitValues } from './ProductFormView';
 
 export type ProductPageViewMode = 'list' | 'detail' | 'add' | 'edit';
 export type ProductListUiState = 'ready' | 'loading' | 'error';
@@ -63,31 +56,22 @@ export function ProductPage({
   const isOwner = userRole === 'OWNER';
 
   // State data produk simulasi dan daftar ID hasil soft delete lokal (bukan mutasi aktif=false).
-  const [products, setProducts] = useState<readonly ProductItem[]>(
-    () => initialProducts,
-  );
-  const [deletedProductIds, setDeletedProductIds] = useState<readonly string[]>(
-    [],
-  );
+  const [products, setProducts] = useState<readonly ProductItem[]>(() => initialProducts);
+  const [deletedProductIds, setDeletedProductIds] = useState<readonly string[]>([]);
 
   // State navigasi tampilan internal dan UI state daftar.
   const [viewMode, setViewMode] = useState<ProductPageViewMode>('list');
   const [listState, setListState] = useState<ProductListUiState>(initialListState);
-  const [selectedProductId, setSelectedProductId] = useState<string | null>(
-    null,
-  );
+  const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
 
   // State pencarian dan filter daftar produk.
   const [searchInput, setSearchInput] = useState('');
   const [appliedSearchQuery, setAppliedSearchQuery] = useState('');
   const [selectedCategoryId, setSelectedCategoryId] = useState('');
-  const [selectedStatusFilter, setSelectedStatusFilter] =
-    useState<StockStatusFilter>('ALL');
+  const [selectedStatusFilter, setSelectedStatusFilter] = useState<StockStatusFilter>('ALL');
 
   // State modal hapus, status proses simpan/hapus, dan notifikasi toast.
-  const [productToDelete, setProductToDelete] = useState<ProductItem | null>(
-    null,
-  );
+  const [productToDelete, setProductToDelete] = useState<ProductItem | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [toast, setToast] = useState<ProductToastState | null>(null);
@@ -130,10 +114,7 @@ export function ProductPage({
     const normalizedQuery = appliedSearchQuery.trim().toLowerCase();
 
     return activeProducts.filter((product) => {
-      if (
-        normalizedQuery.length > 0 &&
-        !product.nama.toLowerCase().includes(normalizedQuery)
-      ) {
+      if (normalizedQuery.length > 0 && !product.nama.toLowerCase().includes(normalizedQuery)) {
         return false;
       }
 
@@ -150,22 +131,15 @@ export function ProductPage({
 
       return true;
     });
-  }, [
-    activeProducts,
-    appliedSearchQuery,
-    selectedCategoryId,
-    selectedStatusFilter,
-  ]);
+  }, [activeProducts, appliedSearchQuery, selectedCategoryId, selectedStatusFilter]);
 
   const selectedProduct = useMemo(
     () => activeProducts.find((item) => item.id === selectedProductId) ?? null,
-    [activeProducts, selectedProductId],
+    [activeProducts, selectedProductId]
   );
 
   const hasActiveFilter =
-    appliedSearchQuery.trim().length > 0 ||
-    selectedCategoryId !== '' ||
-    selectedStatusFilter !== 'ALL';
+    appliedSearchQuery.trim().length > 0 || selectedCategoryId !== '' || selectedStatusFilter !== 'ALL';
 
   const handleSearchSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -243,13 +217,8 @@ export function ProductPage({
     const nowIso = new Date().toISOString();
 
     if (viewMode === 'add') {
-      const initialStock =
-        values.jenisPersediaan === 'NOT_TRACKED' ? 0 : values.stokAwal ?? 0;
-      const stockStatus = computeStockStatus(
-        initialStock,
-        values.stokMinimum,
-        values.jenisPersediaan,
-      );
+      const initialStock = values.jenisPersediaan === 'NOT_TRACKED' ? 0 : (values.stokAwal ?? 0);
+      const stockStatus = computeStockStatus(initialStock, values.stokMinimum, values.jenisPersediaan);
 
       if (values.gambarPreviewUrl) {
         createdObjectUrlsRef.current.add(values.gambarPreviewUrl);
@@ -262,11 +231,9 @@ export function ProductPage({
         satuan: values.satuan,
         harga_jual: values.hargaJual,
         jumlah_stok: initialStock,
-        stok_minimum:
-          values.jenisPersediaan === 'NOT_TRACKED' ? 0 : values.stokMinimum,
+        stok_minimum: values.jenisPersediaan === 'NOT_TRACKED' ? 0 : values.stokMinimum,
         status_stok: stockStatus,
-        status_stok_label:
-          stockStatus === null ? null : STOCK_STATUS_LABELS[stockStatus],
+        status_stok_label: stockStatus === null ? null : STOCK_STATUS_LABELS[stockStatus],
         jenis_persediaan: values.jenisPersediaan,
         gambar_id: values.gambarFileName ? `sim-img-${Date.now()}` : null,
         gambar_url: values.gambarPreviewUrl ?? null,
@@ -287,13 +254,8 @@ export function ProductPage({
     }
 
     if (viewMode === 'edit' && selectedProduct) {
-      const nextMinStock =
-        values.jenisPersediaan === 'NOT_TRACKED' ? 0 : values.stokMinimum;
-      const nextStatus = computeStockStatus(
-        selectedProduct.jumlah_stok,
-        nextMinStock,
-        values.jenisPersediaan,
-      );
+      const nextMinStock = values.jenisPersediaan === 'NOT_TRACKED' ? 0 : values.stokMinimum;
+      const nextStatus = computeStockStatus(selectedProduct.jumlah_stok, nextMinStock, values.jenisPersediaan);
 
       setProducts((prev) =>
         prev.map((item) =>
@@ -307,12 +269,11 @@ export function ProductPage({
                 jenis_persediaan: values.jenisPersediaan,
                 stok_minimum: nextMinStock,
                 status_stok: nextStatus,
-                status_stok_label:
-                  nextStatus === null ? null : STOCK_STATUS_LABELS[nextStatus],
+                status_stok_label: nextStatus === null ? null : STOCK_STATUS_LABELS[nextStatus],
                 diperbarui_pada: nowIso,
               }
-            : item,
-        ),
+            : item
+        )
       );
       setIsSubmitting(false);
       setViewMode('detail');
@@ -340,17 +301,12 @@ export function ProductPage({
     setIsDeleting(true);
     const target = productToDelete;
 
-    if (
-      target.gambar_url &&
-      createdObjectUrlsRef.current.has(target.gambar_url)
-    ) {
+    if (target.gambar_url && createdObjectUrlsRef.current.has(target.gambar_url)) {
       URL.revokeObjectURL(target.gambar_url);
       createdObjectUrlsRef.current.delete(target.gambar_url);
     }
 
-    setDeletedProductIds((prev) =>
-      prev.includes(target.id) ? prev : [...prev, target.id],
-    );
+    setDeletedProductIds((prev) => (prev.includes(target.id) ? prev : [...prev, target.id]));
     setIsDeleting(false);
     setProductToDelete(null);
 
@@ -376,9 +332,7 @@ export function ProductPage({
 
     const selectedItem = NAVIGATION_ITEMS.find((item) => item.key === key);
     if (selectedItem) {
-      setNavNotice(
-        `Menu "${selectedItem.label}" belum dihubungkan pada pratinjau Produk (Task 05).`,
-      );
+      setNavNotice(`Menu "${selectedItem.label}" belum dihubungkan pada pratinjau Produk (Task 05).`);
     }
   };
 
@@ -482,11 +436,7 @@ export function ProductPage({
           </div>
 
           {isOwner && (
-            <Button
-              variant="primary"
-              onClick={handleOpenAdd}
-              className="w-full md:w-auto"
-            >
+            <Button variant="primary" onClick={handleOpenAdd} className="w-full md:w-auto">
               Tambah Produk
             </Button>
           )}
@@ -498,10 +448,7 @@ export function ProductPage({
           className="rounded-dialog border border-border bg-surface p-4 md:p-5"
         >
           <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-end">
-            <form
-              onSubmit={handleSearchSubmit}
-              className="flex flex-col gap-2 sm:flex-row sm:items-end md:col-span-7"
-            >
+            <form onSubmit={handleSearchSubmit} className="flex flex-col gap-2 sm:flex-row sm:items-end md:col-span-7">
               <TextField
                 name="searchProduct"
                 label="Cari produk"
@@ -515,11 +462,7 @@ export function ProductPage({
                 placeholder="Cari nama produk..."
                 className="flex-1"
               />
-              <Button
-                type="submit"
-                variant="secondary"
-                className="w-full sm:w-auto"
-              >
+              <Button type="submit" variant="secondary" className="w-full sm:w-auto">
                 Cari
               </Button>
             </form>
@@ -536,11 +479,7 @@ export function ProductPage({
             </div>
           </div>
 
-          <div
-            role="group"
-            aria-label="Filter status stok"
-            className="mt-4 flex flex-wrap gap-2"
-          >
+          <div role="group" aria-label="Filter status stok" className="mt-4 flex flex-wrap gap-2">
             {STATUS_FILTER_OPTIONS.map((option) => {
               const isSelected = selectedStatusFilter === option.value;
 
@@ -570,21 +509,12 @@ export function ProductPage({
             aria-live="polite"
             className="rounded-dialog border border-border bg-surface p-8 text-center"
           >
-            <p className="text-body font-semibold text-main-text">
-              Memuat produk…
-            </p>
-            <p className="mt-1 text-caption text-secondary-text">
-              Menyiapkan data simulasi produk warung.
-            </p>
+            <p className="text-body font-semibold text-main-text">Memuat produk…</p>
+            <p className="mt-1 text-caption text-secondary-text">Menyiapkan data simulasi produk warung.</p>
           </div>
         ) : listState === 'error' ? (
-          <div
-            role="alert"
-            className="rounded-dialog border border-stock-out/40 bg-surface p-8 text-center"
-          >
-            <h2 className="text-heading-3 text-main-text">
-              Daftar produk gagal dimuat
-            </h2>
+          <div role="alert" className="rounded-dialog border border-stock-out/40 bg-surface p-8 text-center">
+            <h2 className="text-heading-3 text-main-text">Daftar produk gagal dimuat</h2>
             <p className="mt-1 text-body text-secondary-text">
               Terjadi kendala saat menampilkan data produk. Silakan coba lagi.
             </p>
@@ -612,12 +542,9 @@ export function ProductPage({
           </div>
         ) : filteredProducts.length === 0 ? (
           <div className="rounded-dialog border border-border bg-surface p-8 text-center">
-            <h2 className="text-heading-3 text-main-text">
-              Produk tidak ditemukan
-            </h2>
+            <h2 className="text-heading-3 text-main-text">Produk tidak ditemukan</h2>
             <p className="mt-1 text-body text-secondary-text">
-              Tidak ada produk yang sesuai dengan kata kunci atau filter yang
-              dipilih.
+              Tidak ada produk yang sesuai dengan kata kunci atau filter yang dipilih.
             </p>
             {hasActiveFilter && (
               <div className="mt-5 flex justify-center">
@@ -650,32 +577,13 @@ export function ProductPage({
                     const badge = getStockBadgeInfo(product);
 
                     return (
-                      <tr
-                        key={product.id}
-                        className="h-table-row transition-colors hover:bg-background/40"
-                      >
-                        <td className="px-4 py-3 font-semibold text-main-text">
-                          {product.nama}
-                        </td>
-                        <td className="px-4 py-3 text-secondary-text">
-                          {product.kategori.nama}
-                        </td>
-                        <td className="px-4 py-3 text-secondary-text">
-                          {product.satuan}
-                        </td>
-                        <td className="px-4 py-3 font-medium">
-                          {formatRupiah(product.harga_jual)}
-                        </td>
-                        <td className="px-4 py-3">
-                          {isTracked
-                            ? formatStockQuantity(product.jumlah_stok)
-                            : '—'}
-                        </td>
-                        <td className="px-4 py-3">
-                          {isTracked
-                            ? formatStockQuantity(product.stok_minimum)
-                            : '—'}
-                        </td>
+                      <tr key={product.id} className="h-table-row transition-colors hover:bg-background/40">
+                        <td className="px-4 py-3 font-semibold text-main-text">{product.nama}</td>
+                        <td className="px-4 py-3 text-secondary-text">{product.kategori.nama}</td>
+                        <td className="px-4 py-3 text-secondary-text">{product.satuan}</td>
+                        <td className="px-4 py-3 font-medium">{formatRupiah(product.harga_jual)}</td>
+                        <td className="px-4 py-3">{isTracked ? formatStockQuantity(product.jumlah_stok) : '—'}</td>
+                        <td className="px-4 py-3">{isTracked ? formatStockQuantity(product.stok_minimum) : '—'}</td>
                         <td className="px-4 py-3">
                           <span
                             className={`inline-flex items-center rounded-control border px-2.5 py-0.5 text-caption font-semibold ${badge.className}`}
@@ -726,15 +634,10 @@ export function ProductPage({
                 const badge = getStockBadgeInfo(product);
 
                 return (
-                  <article
-                    key={product.id}
-                    className="rounded-dialog border border-border bg-surface p-4"
-                  >
+                  <article key={product.id} className="rounded-dialog border border-border bg-surface p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <h2 className="text-body-large font-semibold text-main-text">
-                          {product.nama}
-                        </h2>
+                        <h2 className="text-body-large font-semibold text-main-text">{product.nama}</h2>
                         <p className="text-caption text-secondary-text">
                           {product.kategori.nama} · {product.satuan}
                         </p>
@@ -749,50 +652,32 @@ export function ProductPage({
                     <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-border pt-3 text-caption">
                       <div>
                         <dt className="text-secondary-text">Harga jual</dt>
-                        <dd className="mt-0.5 font-semibold text-main-text">
-                          {formatRupiah(product.harga_jual)}
-                        </dd>
+                        <dd className="mt-0.5 font-semibold text-main-text">{formatRupiah(product.harga_jual)}</dd>
                       </div>
                       <div>
                         <dt className="text-secondary-text">Stok</dt>
                         <dd className="mt-0.5 font-semibold text-main-text">
-                          {isTracked
-                            ? formatStockQuantity(product.jumlah_stok)
-                            : '—'}
+                          {isTracked ? formatStockQuantity(product.jumlah_stok) : '—'}
                         </dd>
                       </div>
                       <div>
                         <dt className="text-secondary-text">Minimum</dt>
                         <dd className="mt-0.5 font-semibold text-main-text">
-                          {isTracked
-                            ? formatStockQuantity(product.stok_minimum)
-                            : '—'}
+                          {isTracked ? formatStockQuantity(product.stok_minimum) : '—'}
                         </dd>
                       </div>
                     </dl>
 
                     <div className="mt-4 flex flex-wrap gap-2 border-t border-border pt-3">
-                      <Button
-                        variant="secondary"
-                        onClick={() => handleOpenDetail(product)}
-                        className="flex-1"
-                      >
+                      <Button variant="secondary" onClick={() => handleOpenDetail(product)} className="flex-1">
                         Detail
                       </Button>
                       {isOwner && (
                         <>
-                          <Button
-                            variant="secondary"
-                            onClick={() => handleOpenEdit(product)}
-                            className="flex-1"
-                          >
+                          <Button variant="secondary" onClick={() => handleOpenEdit(product)} className="flex-1">
                             Edit
                           </Button>
-                          <Button
-                            variant="danger"
-                            onClick={() => handleOpenDeleteModal(product)}
-                            className="flex-1"
-                          >
+                          <Button variant="danger" onClick={() => handleOpenDeleteModal(product)} className="flex-1">
                             Hapus
                           </Button>
                         </>

@@ -3,10 +3,7 @@ import type { UserRole } from './components/layout/navigationItems';
 import { LoginPage } from './pages/auth/LoginPage';
 import { CategoryPage } from './pages/categories/CategoryPage';
 import { DashboardPage } from './pages/dashboard/DashboardPage';
-import {
-  ProductPage,
-  type ProductListUiState,
-} from './pages/products/ProductPage';
+import { ProductPage, type ProductListUiState } from './pages/products/ProductPage';
 import { PRODUCTS_DUMMY_PAYLOAD } from './pages/products/productDummyData';
 
 type DevPreviewPage = 'login' | 'dashboard' | 'categories' | 'products';
@@ -68,27 +65,17 @@ function App() {
             activeNavKey="dashboard"
             onNavSelect={() => {}}
           >
-            <DashboardPage
-              userRole={devPreview.role}
-              userName={devPreview.userName}
-            />
+            <DashboardPage userRole={devPreview.role} userName={devPreview.userName} />
           </ApplicationLayout>
         );
       case 'categories':
-        return (
-          <CategoryPage
-            userRole={devPreview.role}
-            userName={devPreview.userName}
-          />
-        );
+        return <CategoryPage userRole={devPreview.role} userName={devPreview.userName} />;
       case 'products':
         return (
           <ProductPage
             userRole={devPreview.role}
             userName={devPreview.userName}
-            initialProducts={
-              devPreview.productIsEmpty ? [] : PRODUCTS_DUMMY_PAYLOAD.data
-            }
+            initialProducts={devPreview.productIsEmpty ? [] : PRODUCTS_DUMMY_PAYLOAD.data}
             initialListState={devPreview.productListState}
           />
         );

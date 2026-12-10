@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState } from 'react';
 import {
   ArrowDownToLine,
   ArrowUpFromLine,
@@ -7,10 +7,10 @@ import {
   Package,
   SlidersHorizontal,
   TriangleAlert,
-} from "lucide-react";
-import type { UserRole } from "../../components/layout/navigationItems";
-import { Button } from "../../components/ui/Button";
-import { DASHBOARD_DUMMY_DATA, type RestockStatus } from "./dashboardDummyData";
+} from 'lucide-react';
+import type { UserRole } from '../../components/layout/navigationItems';
+import { Button } from '../../components/ui/Button';
+import { DASHBOARD_DUMMY_DATA, type RestockStatus } from './dashboardDummyData';
 
 // Props untuk halaman Dashboard OWNER dan KEEPER.
 export interface DashboardPageProps {
@@ -31,25 +31,25 @@ interface RoleDashboardConfig {
 // Mengembalikan konfigurasi teks dan aksi dashboard sesuai peran pengguna.
 function getRoleDashboardConfig(userRole: UserRole): RoleDashboardConfig {
   // Menyesuaikan salinan teks dan tombol operasional untuk OWNER.
-  if (userRole === "OWNER") {
+  if (userRole === 'OWNER') {
     return {
-      desktopSubtitle: "Pantau persediaan dan siapkan restock dengan lebih terarah.",
-      mobileSubtitle: "Ringkasan stok dan restock hari ini.",
-      primaryActionLabel: "Catat stok",
-      secondaryActionLabel: "Sesuaikan stok",
-      restockSectionActionLabel: "Kelola produk",
-      restockRowActionLabel: "Catat stok",
+      desktopSubtitle: 'Pantau persediaan dan siapkan restock dengan lebih terarah.',
+      mobileSubtitle: 'Ringkasan stok dan restock hari ini.',
+      primaryActionLabel: 'Catat stok',
+      secondaryActionLabel: 'Sesuaikan stok',
+      restockSectionActionLabel: 'Kelola produk',
+      restockRowActionLabel: 'Catat stok',
     };
   }
 
   // Menyesuaikan salinan teks dan tombol operasional untuk KEEPER.
   return {
-    desktopSubtitle: "Pantau persediaan dan catat barang masuk atau keluar.",
-    mobileSubtitle: "Catat barang masuk dan keluar hari ini.",
-    primaryActionLabel: "Barang Masuk",
-    secondaryActionLabel: "Barang Keluar",
-    restockSectionActionLabel: "Lihat produk",
-    restockRowActionLabel: "Barang Masuk",
+    desktopSubtitle: 'Pantau persediaan dan catat barang masuk atau keluar.',
+    mobileSubtitle: 'Catat barang masuk dan keluar hari ini.',
+    primaryActionLabel: 'Barang Masuk',
+    secondaryActionLabel: 'Barang Keluar',
+    restockSectionActionLabel: 'Lihat produk',
+    restockRowActionLabel: 'Barang Masuk',
   };
 }
 
@@ -60,18 +60,18 @@ function getStatusBadgeStyle(status: RestockStatus): {
   Icon: typeof CircleX;
 } {
   // Menangani status stok habis dengan warna stock-out.
-  if (status === "OUT_OF_STOCK") {
+  if (status === 'OUT_OF_STOCK') {
     return {
-      label: "Habis",
-      badgeClass: "bg-stock-out-bg text-stock-out",
+      label: 'Habis',
+      badgeClass: 'bg-stock-out-bg text-stock-out',
       Icon: CircleX,
     };
   }
 
   // Menangani status stok menipis dengan warna stock-low.
   return {
-    label: "Menipis",
-    badgeClass: "bg-stock-low-bg text-stock-low",
+    label: 'Menipis',
+    badgeClass: 'bg-stock-low-bg text-stock-low',
     Icon: TriangleAlert,
   };
 }
@@ -90,7 +90,7 @@ export function DashboardPage({ userRole, userName }: DashboardPageProps) {
       return 0;
     }
 
-    return a.status === "OUT_OF_STOCK" ? -1 : 1;
+    return a.status === 'OUT_OF_STOCK' ? -1 : 1;
   });
 
   // Menampilkan umpan balik simulasi untuk aksi yang belum terhubung ke fitur operasional.
@@ -98,8 +98,8 @@ export function DashboardPage({ userRole, userName }: DashboardPageProps) {
     setSimulationFeedback(message);
   };
 
-  const PrimaryActionIcon = userRole === "OWNER" ? ClipboardPen : ArrowDownToLine;
-  const SecondaryActionIcon = userRole === "OWNER" ? SlidersHorizontal : ArrowUpFromLine;
+  const PrimaryActionIcon = userRole === 'OWNER' ? ClipboardPen : ArrowDownToLine;
+  const SecondaryActionIcon = userRole === 'OWNER' ? SlidersHorizontal : ArrowUpFromLine;
 
   return (
     <div className="space-y-4 md:space-y-6">
@@ -119,11 +119,27 @@ export function DashboardPage({ userRole, userName }: DashboardPageProps) {
           </div>
 
           <div className="hidden items-center gap-3 md:flex">
-            <Button type="button" variant="secondary" onClick={() => handleSimulatedAction(`Simulasi: aksi "${roleConfig.secondaryActionLabel}" belum terhubung ke fitur operasional atau backend.`)}>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() =>
+                handleSimulatedAction(
+                  `Simulasi: aksi "${roleConfig.secondaryActionLabel}" belum terhubung ke fitur operasional atau backend.`
+                )
+              }
+            >
               <SecondaryActionIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
               <span>{roleConfig.secondaryActionLabel}</span>
             </Button>
-            <Button type="button" variant="primary" onClick={() => handleSimulatedAction(`Simulasi: aksi "${roleConfig.primaryActionLabel}" belum terhubung ke fitur operasional atau backend.`)}>
+            <Button
+              type="button"
+              variant="primary"
+              onClick={() =>
+                handleSimulatedAction(
+                  `Simulasi: aksi "${roleConfig.primaryActionLabel}" belum terhubung ke fitur operasional atau backend.`
+                )
+              }
+            >
               <PrimaryActionIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
               <span>{roleConfig.primaryActionLabel}</span>
             </Button>
@@ -131,20 +147,46 @@ export function DashboardPage({ userRole, userName }: DashboardPageProps) {
         </div>
 
         <div className="grid grid-cols-2 gap-3 md:hidden">
-          <Button type="button" variant="primary" fullWidth onClick={() => handleSimulatedAction(`Simulasi: aksi "${roleConfig.primaryActionLabel}" belum terhubung ke fitur operasional atau backend.`)}>
+          <Button
+            type="button"
+            variant="primary"
+            fullWidth
+            onClick={() =>
+              handleSimulatedAction(
+                `Simulasi: aksi "${roleConfig.primaryActionLabel}" belum terhubung ke fitur operasional atau backend.`
+              )
+            }
+          >
             <PrimaryActionIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
             <span>{roleConfig.primaryActionLabel}</span>
           </Button>
-          <Button type="button" variant="secondary" fullWidth onClick={() => handleSimulatedAction(`Simulasi: aksi "${roleConfig.secondaryActionLabel}" belum terhubung ke fitur operasional atau backend.`)}>
+          <Button
+            type="button"
+            variant="secondary"
+            fullWidth
+            onClick={() =>
+              handleSimulatedAction(
+                `Simulasi: aksi "${roleConfig.secondaryActionLabel}" belum terhubung ke fitur operasional atau backend.`
+              )
+            }
+          >
             <SecondaryActionIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
             <span>{roleConfig.secondaryActionLabel}</span>
           </Button>
         </div>
 
         {simulationFeedback && (
-          <div role="status" aria-live="polite" className="flex items-center justify-between gap-3 rounded-large border border-border bg-surface px-4 py-3 text-body text-text-primary">
+          <div
+            role="status"
+            aria-live="polite"
+            className="flex items-center justify-between gap-3 rounded-large border border-border bg-surface px-4 py-3 text-body text-text-primary"
+          >
             <span>{simulationFeedback}</span>
-            <button type="button" onClick={() => setSimulationFeedback(null)} className="shrink-0 text-caption font-semibold text-primary hover:underline cursor-pointer">
+            <button
+              type="button"
+              onClick={() => setSimulationFeedback(null)}
+              className="shrink-0 text-caption font-semibold text-primary hover:underline cursor-pointer"
+            >
               Tutup
             </button>
           </div>
@@ -189,11 +231,18 @@ export function DashboardPage({ userRole, userName }: DashboardPageProps) {
               Daftar Restock
             </h2>
             <p className="mt-0.5 text-caption text-text-secondary">
-              {sortedRestockItems.length} dari {totalAttentionCount} produk yang perlu perhatian • stok habis didahulukan
+              {sortedRestockItems.length} dari {totalAttentionCount} produk yang perlu perhatian • stok habis
+              didahulukan
             </p>
           </div>
 
-          <Button type="button" variant="secondary" onClick={() => handleSimulatedAction(`Simulasi: navigasi "${roleConfig.restockSectionActionLabel}" belum tersedia.`)}>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() =>
+              handleSimulatedAction(`Simulasi: navigasi "${roleConfig.restockSectionActionLabel}" belum tersedia.`)
+            }
+          >
             {roleConfig.restockSectionActionLabel}
           </Button>
         </div>
@@ -244,13 +293,23 @@ export function DashboardPage({ userRole, userName }: DashboardPageProps) {
                           {item.minStock} {item.unit}
                         </td>
                         <td className="px-4 py-3">
-                          <span className={`inline-flex items-center gap-1.5 rounded-pill px-2.5 py-1 text-caption font-semibold ${badge.badgeClass}`}>
+                          <span
+                            className={`inline-flex items-center gap-1.5 rounded-pill px-2.5 py-1 text-caption font-semibold ${badge.badgeClass}`}
+                          >
                             <StatusIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
                             <span>{badge.label}</span>
                           </span>
                         </td>
                         <td className="px-6 py-3 text-right">
-                          <Button type="button" variant="secondary" onClick={() => handleSimulatedAction(`Simulasi: aksi "${roleConfig.restockRowActionLabel}" untuk ${item.name} belum mengubah data stok.`)}>
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            onClick={() =>
+                              handleSimulatedAction(
+                                `Simulasi: aksi "${roleConfig.restockRowActionLabel}" untuk ${item.name} belum mengubah data stok.`
+                              )
+                            }
+                          >
                             {roleConfig.restockRowActionLabel}
                           </Button>
                         </td>
@@ -267,7 +326,10 @@ export function DashboardPage({ userRole, userName }: DashboardPageProps) {
                 const StatusIcon = badge.Icon;
 
                 return (
-                  <li key={item.id} className="flex items-center justify-between gap-3 rounded-dialog border border-border bg-surface p-4">
+                  <li
+                    key={item.id}
+                    className="flex items-center justify-between gap-3 rounded-dialog border border-border bg-surface p-4"
+                  >
                     <div className="min-w-0">
                       <p className="truncate text-body font-semibold text-text-primary">{item.name}</p>
                       <p className="mt-0.5 text-caption text-text-secondary">
@@ -275,7 +337,9 @@ export function DashboardPage({ userRole, userName }: DashboardPageProps) {
                       </p>
                     </div>
 
-                    <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-pill px-2.5 py-1 text-caption font-semibold ${badge.badgeClass}`}>
+                    <span
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-pill px-2.5 py-1 text-caption font-semibold ${badge.badgeClass}`}
+                    >
                       <StatusIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>{badge.label}</span>
                     </span>
@@ -298,15 +362,17 @@ export function DashboardPage({ userRole, userName }: DashboardPageProps) {
         {recentMovements.length === 0 ? (
           <div className="rounded-dialog border border-border bg-surface p-6 text-center">
             <p className="text-label text-text-primary">Belum ada aktivitas stok</p>
-            <p className="mt-1 text-caption text-text-secondary">Barang masuk dan barang keluar yang dicatat akan muncul di sini.</p>
+            <p className="mt-1 text-caption text-text-secondary">
+              Barang masuk dan barang keluar yang dicatat akan muncul di sini.
+            </p>
           </div>
         ) : (
           <ul className="divide-y divide-border rounded-dialog border border-border bg-surface">
             {recentMovements.map((movement) => {
               // Memformat tanda perubahan stok dan label jenis pergerakan.
-              const isIncoming = movement.type === "IN";
-              const quantityText = `${isIncoming ? "+" : "-"}${movement.quantity} ${movement.unit}`;
-              const typeLabel = isIncoming ? "Barang masuk" : "Barang keluar";
+              const isIncoming = movement.type === 'IN';
+              const quantityText = `${isIncoming ? '+' : '-'}${movement.quantity} ${movement.unit}`;
+              const typeLabel = isIncoming ? 'Barang masuk' : 'Barang keluar';
               const MovementIcon = isIncoming ? ArrowDownToLine : ArrowUpFromLine;
 
               return (

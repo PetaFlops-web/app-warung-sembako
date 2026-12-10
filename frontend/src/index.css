@@ -1,51 +1,51 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @theme static {
   /* Color Variables v2.0 — Brand */
-  --color-primary: #2563EB;
-  --color-primary-hover: #1D4ED8;
-  --color-primary-soft: #EFF6FF;
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-primary-soft: #eff6ff;
 
   /* Color Variables v2.0 — Background & Surface */
-  --color-background: #F4F6F9;
-  --color-surface: #FFFFFF;
-  --color-surface-subtle: #F8FAFC;
+  --color-background: #f4f6f9;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f8fafc;
 
   /* Color Variables v2.0 — Text (termasuk alias v1.0 untuk kompatibilitas) */
-  --color-text-primary: #0F172A;
+  --color-text-primary: #0f172a;
   --color-text-secondary: #475569;
-  --color-text-muted: #64748B;
-  --color-main-text: #0F172A;
+  --color-text-muted: #64748b;
+  --color-main-text: #0f172a;
   --color-secondary-text: #475569;
 
   /* Color Variables v2.0 — Border & Interactive */
-  --color-border: #E2E8F0;
-  --color-border-strong: #CBD5E1;
-  --color-interactive-focus: #93C5FD;
-  --color-accent: #2563EB;
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+  --color-interactive-focus: #93c5fd;
+  --color-accent: #2563eb;
 
   /* Accessibility Overrides (WCAG 2.1 non-text contrast >= 3:1) */
-  --color-focus-ring: #0F172A;
-  --color-control-border-accessible: #64748B;
+  --color-focus-ring: #0f172a;
+  --color-control-border-accessible: #64748b;
 
   /* Implementation-only Feedback Aliases (untuk alert/validasi non-stok) */
-  --color-feedback-danger: #B91C1C;
-  --color-feedback-danger-bg: #FEE2E2;
-  --color-feedback-success: #15803D;
-  --color-feedback-success-bg: #DCFCE7;
+  --color-feedback-danger: #b91c1c;
+  --color-feedback-danger-bg: #fee2e2;
+  --color-feedback-success: #15803d;
+  --color-feedback-success-bg: #dcfce7;
 
   /* Color Variables v2.0 — Status Stok (Foreground & Background) */
-  --color-stock-normal: #15803D;
-  --color-stock-normal-bg: #DCFCE7;
-  --color-stock-low: #B45309;
-  --color-stock-low-bg: #FEF3C7;
-  --color-stock-out: #B91C1C;
-  --color-stock-out-bg: #FEE2E2;
+  --color-stock-normal: #15803d;
+  --color-stock-normal-bg: #dcfce7;
+  --color-stock-low: #b45309;
+  --color-stock-low-bg: #fef3c7;
+  --color-stock-out: #b91c1c;
+  --color-stock-out-bg: #fee2e2;
   --color-stock-untracked: #475569;
-  --color-stock-untracked-bg: #F1F5F9;
+  --color-stock-untracked-bg: #f1f5f9;
 
   /* Typography v2.0 — Poppins */
-  --font-sans: "Poppins", sans-serif;
+  --font-sans: 'Poppins', sans-serif;
 
   --text-display: 2rem;
   --text-display--line-height: 2.5rem;
@@ -126,7 +126,7 @@
     outline-offset: 2px;
   }
 
-  :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  :where(input:not([type='checkbox']):not([type='radio']), select, textarea) {
     border-color: var(--color-control-border-accessible);
   }
 }
