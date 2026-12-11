@@ -1,15 +1,18 @@
+from fastapi import APIRouter, Request
 
-from fastapi import APIRouter
+from app.services.clustering_service import get_predictor
 
-router = APIRouter(
-    prefix="/health",
-    tags=["Health"]
-)
+router = APIRouter(tags=["Health"])
 
 
-@router.get("/")
-def health_check():
+@router.get("/health")
+def health_check(request: Request):
+    predictor = getattr(request.app.state, "predictor", None) or get_predictor()
     return {
-        "status": "healthy",
-        "service": "ml-service"
+        "status": "ok",
+        "service": "ml-service",
+        "model_loaded": True,
+        "model_version": predictor.version,
+        "input_features": predictor.feature_names,
+        "cluster_mapping": predictor.cluster_mapping,
     }
