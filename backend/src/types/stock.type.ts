@@ -1,4 +1,4 @@
-import type { StockStatus } from '../utils/helpers/stock-status.ts';
+import type { StockStatus, InventoryType } from '../utils/helpers/stock-status.ts';
 
 export type MovementType = 'INITIAL' | 'IN' | 'OUT' | 'ADJUSTMENT';
 
@@ -23,7 +23,7 @@ export interface RecordMovementParams {
   note: string | null;
   userId: number;
   minStock: number;
-  inventoryType: 'TRACKED' | 'NOT_TRACKED';
+  inventoryType: InventoryType;
 }
 
 export interface StockMovementProduct {
@@ -141,7 +141,7 @@ export interface StockMovementRow {
     name: string;
     unit: string;
     minStock: unknown;
-    inventoryType: 'TRACKED' | 'NOT_TRACKED';
+    inventoryType: InventoryType;
   };
   userId: number;
   user: {

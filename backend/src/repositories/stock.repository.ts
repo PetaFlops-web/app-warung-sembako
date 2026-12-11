@@ -144,7 +144,7 @@ export const stockRepository = {
     let habis = 0;
 
     for (const p of products) {
-      if (p.inventoryType === 'NOT_TRACKED') {
+      if (p.inventoryType === 'NON_FISIK') {
         continue;
       }
       const stock = toNumber(p.stock);
@@ -176,7 +176,7 @@ export const stockRepository = {
   }) => {
     const where: Prisma.ProductWhereInput = {
       isDeleted: false,
-      inventoryType: 'TRACKED',
+      inventoryType: 'FISIK',
     };
 
     if (filter.categoryId) {

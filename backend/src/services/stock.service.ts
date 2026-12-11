@@ -22,8 +22,8 @@ export async function createStockMovement(input: CreateStockMovementInput, userI
     throw new NotFoundError('Produk tidak ditemukan');
   }
 
-  if (product.inventoryType === 'NOT_TRACKED') {
-    throw new ClientError('Produk tidak melacak persediaan stok', 400, ERROR_CODE.BAD_REQUEST);
+  if (product.inventoryType === 'NON_FISIK') {
+    throw new ClientError('Produk non-fisik tidak melacak persediaan stok', 400, ERROR_CODE.BAD_REQUEST);
   }
 
   const currentStock = toNumber(product.stock);
@@ -61,8 +61,8 @@ export async function createStockAdjustment(input: StockAdjustmentInput, userId:
     throw new NotFoundError('Produk tidak ditemukan');
   }
 
-  if (product.inventoryType === 'NOT_TRACKED') {
-    throw new ClientError('Produk tidak melacak persediaan stok', 400, ERROR_CODE.BAD_REQUEST);
+  if (product.inventoryType === 'NON_FISIK') {
+    throw new ClientError('Produk non-fisik tidak melacak persediaan stok', 400, ERROR_CODE.BAD_REQUEST);
   }
 
   const currentStock = toNumber(product.stock);

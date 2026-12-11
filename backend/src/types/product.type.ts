@@ -1,7 +1,7 @@
 import type { Prisma } from '../generated/prisma/browser.ts';
-import type { StockStatus, InventoryType } from '../utils/helpers/stock-status.ts';
+import type { StockStatus, InventoryType, JenisPersediaan } from '../utils/helpers/stock-status.ts';
 
-export type JenisPersediaan = 'TRACKED' | 'NOT_TRACKED';
+export type { JenisPersediaan };
 export type Direction = 'asc' | 'desc';
 export type IdParams = { id: string };
 

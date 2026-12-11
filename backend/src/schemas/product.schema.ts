@@ -45,7 +45,7 @@ export const createProductSchema = z.object({
     gambar: z.unknown().optional(),
     gambar_produk: z.unknown().optional(),
     jumlah_stok_awal: coerceNumber(KUANTITAS.optional()).optional(),
-    jenis_persediaan: z.enum(['TRACKED', 'NOT_TRACKED'], 'jenis_persediaan harus TRACKED atau NOT_TRACKED').optional(),
+    jenis_persediaan: z.enum(['fisik', 'non-fisik'], 'jenis_persediaan harus fisik atau non-fisik').optional(),
   }),
 });
 
@@ -57,7 +57,7 @@ export const updateProductSchema = z.object({
       satuan: SATUAN.optional(),
       harga_jual: coerceNumber(HARGA_JUAL.optional()).optional(),
       stok_minimum: coerceNumber(KUANTITAS.optional()).optional(),
-      jenis_persediaan: z.enum(['TRACKED', 'NOT_TRACKED'], 'jenis_persediaan harus TRACKED atau NOT_TRACKED').optional(),
+      jenis_persediaan: z.enum(['fisik', 'non-fisik'], 'jenis_persediaan harus fisik atau non-fisik').optional(),
       jumlah_stok: z
         .unknown()
         .refine((value) => value === undefined, 'jumlah_stok tidak dapat diubah lewat endpoint ini; gunakan /stock-movements')
