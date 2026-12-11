@@ -13,8 +13,8 @@ enum Role {
 }
 
 enum InventoryType {
-  TRACKED // stok dipantau (default)
-  NOT_TRACKED // stok tidak dipantau
+  FISIK     @map("fisik")     // stok fisik & dipantau (default)
+  NON_FISIK @map("non-fisik") // produk non-fisik / stok tidak dipantau
 }
 
 enum MovementType {
@@ -60,7 +60,7 @@ model Product {
   price         Int
   stock         Decimal       @default(0) @db.Decimal(10, 3)
   minStock      Decimal       @default(0) @db.Decimal(10, 3)
-  inventoryType InventoryType @default(TRACKED)
+  inventoryType InventoryType @default(FISIK)
   imageId      String?
   imageUrl      String?
   isDeleted     Boolean       @default(false)

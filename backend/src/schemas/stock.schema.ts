@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type * as z4 from 'zod/v4/core';
+import { MOVEMENT_TYPE_MAPPING, ALL_MOVEMENT_TYPE_MAPPING } from '../utils/helpers/stock-mapper.ts';
 
 const coerceNumber = <T extends z4.$ZodType>(schema: T) =>
   z.preprocess((val) => {
@@ -12,24 +13,6 @@ const coerceNumber = <T extends z4.$ZodType>(schema: T) =>
     }
     return val;
   }, schema);
-
-const MOVEMENT_TYPE_MAPPING: Record<string, 'IN' | 'OUT'> = {
-  IN: 'IN',
-  MASUK: 'IN',
-  OUT: 'OUT',
-  KELUAR: 'OUT',
-};
-
-const ALL_MOVEMENT_TYPE_MAPPING: Record<string, 'INITIAL' | 'IN' | 'OUT' | 'ADJUSTMENT'> = {
-  INITIAL: 'INITIAL',
-  AWAL: 'INITIAL',
-  IN: 'IN',
-  MASUK: 'IN',
-  OUT: 'OUT',
-  KELUAR: 'OUT',
-  ADJUSTMENT: 'ADJUSTMENT',
-  PENYESUAIAN: 'ADJUSTMENT',
-};
 
 const RESTOCK_STATUS_MAPPING: Record<string, 'LOW' | 'OUT_OF_STOCK'> = {
   LOW: 'LOW',

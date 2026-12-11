@@ -6,3 +6,4 @@ export * from './invariant-error.ts';
 export * from './conflict-error.ts';
 export * from './validation-error.ts';
 export * from './internal-server-error.ts';
+export * from './service-unavailable-error.ts';

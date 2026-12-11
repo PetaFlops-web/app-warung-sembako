@@ -6,6 +6,7 @@ import { buildWhere, orderByFor, parseSort } from '../utils/helpers/product-quer
 import { buildMetadata, parseLimit, parsePage } from '../utils/query.ts';
 import { isUniqueViolation } from '../utils/prisma-error.ts';
 import { toProductResponse } from '../utils/helpers/product-mapper.ts';
+import { toPrismaInventoryType } from '../utils/helpers/stock-status.ts';
 import type { Prisma } from '../generated/prisma/client.ts';
 import type { ListResult, ProductResponse, ListProductQuery } from '../types/product.type.ts';
 import type { createProductInput, updateProductInput } from '../schemas/product.schema.ts';
@@ -79,7 +80,7 @@ export async function createProduct(input: createProductInput, actorId:  number,
     imageId: imageId ?? null,
     imageUrl: imagePath,
     minStock: Number(input.stok_minimum),
-    inventoryType: input.jenis_persediaan ?? 'TRACKED',
+    inventoryType: input.jenis_persediaan ? toPrismaInventoryType(input.jenis_persediaan) : 'FISIK',
     createdById: actorId,
   };
 
@@ -124,7 +125,7 @@ export async function updateProduct(id: string, input: updateProductInput): Prom
     ...(input.id_kategori === undefined ? {} : { categoryId: input.id_kategori }),
     ...(input.harga_jual === undefined ? {} : { price: input.harga_jual }),
     ...(input.stok_minimum === undefined ? {} : { minStock: input.stok_minimum }),
-    ...(input.jenis_persediaan === undefined ? {} : { inventoryType: input.jenis_persediaan }),
+    ...(input.jenis_persediaan === undefined ? {} : { inventoryType: toPrismaInventoryType(input.jenis_persediaan) }),
     ...(input.aktif === undefined ? {} : { isDeleted: !input.aktif }),
   };
 

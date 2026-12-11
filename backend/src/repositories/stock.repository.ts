@@ -1,6 +1,7 @@
 import { prisma } from '../config/prisma.ts';
 import { toNumber } from '../utils/helpers/product-mapper.ts';
 import { getStockStatus } from '../utils/helpers/stock-status.ts';
+import { MOVEMENT_TYPE_MAPPING } from '../utils/helpers/stock-mapper.ts';
 import type { Prisma } from '../generated/prisma/client.ts';
 import type {
   StockMovementFilter,
@@ -46,7 +47,7 @@ export const stockRepository = {
       // 2. Create stock movement record
       const movement = await tx.stockMovement.create({
         data: {
-          type: params.type,
+          type: MOVEMENT_TYPE_MAPPING[params.type.toUpperCase()] || params.type,
           quantity: params.quantity,
           stockBefore: params.stockBefore,
           stockAfter: params.stockAfter,
@@ -56,6 +57,7 @@ export const stockRepository = {
         },
         include: STOCK_MOVEMENT_INCLUDE,
       });
+
 
       // 3. Auto-sync restock items
       const status = getStockStatus(params.stockAfter, params.minStock, params.inventoryType);
@@ -142,7 +144,7 @@ export const stockRepository = {
     let habis = 0;
 
     for (const p of products) {
-      if (p.inventoryType === 'NOT_TRACKED') {
+      if (p.inventoryType === 'NON_FISIK') {
         continue;
       }
       const stock = toNumber(p.stock);
@@ -174,7 +176,7 @@ export const stockRepository = {
   }) => {
     const where: Prisma.ProductWhereInput = {
       isDeleted: false,
-      inventoryType: 'TRACKED',
+      inventoryType: 'FISIK',
     };
 
     if (filter.categoryId) {

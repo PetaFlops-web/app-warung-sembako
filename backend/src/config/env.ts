@@ -23,7 +23,15 @@ type Config = {
     accessTokenAge: number;
     refreshTokenAge: TokenAge;
   };
+  mlService: {
+    url: string;
+    apiKey: string | undefined;
+    timeoutMs: number;
+  };
 };
+
+const rawMlUrl = process.env['ML_SERVICE_URL']?.trim() || 'http://localhost:8000';
+const rawMlTimeout = Number(process.env['ML_TIMEOUT_MS']);
 
 const config: Config = {
   server: {
@@ -36,6 +44,11 @@ const config: Config = {
     accessTokenAge: Number(process.env.ACCESS_TOKEN_AGE),
     refreshTokenAge: requireTokenAge(process.env.REFRESH_TOKEN_AGE, 'REFRESH_TOKEN_AGE'),
   },
-}
+  mlService: {
+    url: rawMlUrl.replace(/\/+$/, ''),
+    apiKey: process.env['ML_API_KEY']?.trim() || undefined,
+    timeoutMs: Number.isFinite(rawMlTimeout) && rawMlTimeout > 0 ? rawMlTimeout : 5000,
+  },
+};
 
 export default config;

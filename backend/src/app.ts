@@ -7,6 +7,7 @@ import { authRouter } from './routes/auth.route.js'
 import { categoryRouter } from './routes/category.route.js'
 import { productRouter } from './routes/product.route.js'
 import { stockRouter } from './routes/stock.route.ts'
+import { analyticsRouter } from './routes/analytics.route.ts'
 import { errorHandler } from './middlewares/error.middleware.ts'
 
 const app = express()
@@ -24,6 +25,7 @@ app.use('/api', authRouter)
 app.use('/api', categoryRouter)
 app.use('/api', productRouter)
 app.use('/api', stockRouter)
+app.use('/api', analyticsRouter)
 
 app.use(errorHandler)
 

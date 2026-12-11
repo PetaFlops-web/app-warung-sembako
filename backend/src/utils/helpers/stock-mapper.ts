@@ -8,6 +8,24 @@ import type {
   RestockProductRow,
 } from '../../types/stock.type.ts';
 
+export const MOVEMENT_TYPE_MAPPING: Record<string, 'IN' | 'OUT'> = {
+  IN: 'IN',
+  MASUK: 'IN',
+  OUT: 'OUT',
+  KELUAR: 'OUT',
+};
+
+export const ALL_MOVEMENT_TYPE_MAPPING: Record<string, 'INITIAL' | 'IN' | 'OUT' | 'ADJUSTMENT'> = {
+  INITIAL: 'INITIAL',
+  AWAL: 'INITIAL',
+  IN: 'IN',
+  MASUK: 'IN',
+  OUT: 'OUT',
+  KELUAR: 'OUT',
+  ADJUSTMENT: 'ADJUSTMENT',
+  PENYESUAIAN: 'ADJUSTMENT',
+};
+
 export function mapMovementTypeToContract(type: MovementType): string {
   switch (type) {
     case 'IN':

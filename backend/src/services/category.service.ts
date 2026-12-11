@@ -5,7 +5,7 @@ import { buildMetadata, parseLimit, parsePage } from '../utils/query.ts';
 import { toCategoryResponse } from '../utils/helpers/category-mapper.ts';
 import type { CategoryResponse, ListResult } from '../types/product.type.ts';
 import type { createCategoryInput, updateCategoryInput } from '../schemas/category.schema.ts';
-import { isUniqueViolation } from '../utils/prisma-error.ts';
+import { isForeignKeyViolation, isRecordNotFound, isUniqueViolation } from '../utils/prisma-error.ts';
 
 export async function assertExists(id: string): Promise<void> {
   const category = await categoryRepository.findById(id);
@@ -80,6 +80,35 @@ export async function updateCategory(id: string, input: updateCategoryInput): Pr
   } catch (error) {
     if (isUniqueViolation(error)) {
       throw new ConflictError('Nama kategori sudah ada');
+    }
+
+    throw error;
+  }
+}
+
+export async function deleteCategory(id: string): Promise<void> {
+  await assertExists(id);
+
+  const linkedProductsCount = await categoryRepository.countLinkedProducts(id);
+  if (linkedProductsCount > 0) {
+    throw new ConflictError(
+      'Kategori tidak dapat dihapus karena masih digunakan oleh produk',
+      'CATEGORY_IN_USE',
+    );
+  }
+
+  try {
+    await categoryRepository.deleteById(id);
+  } catch (error) {
+    if (isForeignKeyViolation(error)) {
+      throw new ConflictError(
+        'Kategori tidak dapat dihapus karena masih digunakan oleh produk',
+        'CATEGORY_IN_USE',
+      );
+    }
+
+    if (isRecordNotFound(error)) {
+      throw new NotFoundError('Kategori tidak ditemukan');
     }
 
     throw error;

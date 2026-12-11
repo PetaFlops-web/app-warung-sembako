@@ -1,4 +1,4 @@
-import { getStockStatus, STOCK_STATUS_LABEL } from './stock-status.ts';
+import { getStockStatus, STOCK_STATUS_LABEL, toApiInventoryType } from './stock-status.ts';
 import type { ProductResponse, ProductRow } from '../../types/product.type.ts';
 
 type DecimalLike = { toString(): string };
@@ -39,7 +39,7 @@ export function toProductResponse(row: ProductRow): ProductResponse {
     stok_minimum: minStock,
     status_stok: status,
     status_stok_label: status === null ? null : STOCK_STATUS_LABEL[status],
-    jenis_persediaan: row.inventoryType,
+    jenis_persediaan: toApiInventoryType(row.inventoryType),
     gambar_id: row.imageId,
     gambar_url: row.imageUrl,
     aktif: !row.isDeleted,
