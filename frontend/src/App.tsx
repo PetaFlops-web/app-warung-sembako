@@ -7,8 +7,9 @@ import { ProductPage, type ProductListUiState } from './pages/products/ProductPa
 import { PRODUCTS_DUMMY_PAYLOAD } from './pages/products/productDummyData';
 
 import { StockMovementPage, type StockMovementUiState } from './pages/stock/StockMovementPage';
+import { RestockListPage, type RestockListUiState } from './pages/restock/RestockListPage';
 
-type DevPreviewPage = 'login' | 'dashboard' | 'categories' | 'products' | 'stock';
+type DevPreviewPage = 'login' | 'dashboard' | 'categories' | 'products' | 'stock' | 'restock';
 
 interface DevPreviewConfig {
   page: DevPreviewPage;
@@ -31,7 +32,8 @@ function getDevPreviewConfig(): DevPreviewConfig | null {
     previewParam !== 'dashboard' &&
     previewParam !== 'categories' &&
     previewParam !== 'products' &&
-    previewParam !== 'stock'
+    previewParam !== 'stock' &&
+    previewParam !== 'restock'
   ) {
     return null;
   }
@@ -73,6 +75,17 @@ function App() {
         );
       case 'categories':
         return <CategoryPage userRole={devPreview.role} userName={devPreview.userName} />;
+      case 'restock': {
+        const restockState: RestockListUiState = devPreview.productListState;
+        return (
+          <RestockListPage
+            userRole={devPreview.role}
+            userName={devPreview.userName}
+            initialState={restockState}
+            initialEmpty={devPreview.productIsEmpty}
+          />
+        );
+      }
       case 'stock': {
         const stockState: StockMovementUiState = devPreview.productListState;
         return (

@@ -4,7 +4,7 @@ import { Eye, EyeOff } from 'lucide-react';
 export interface TextFieldProps {
   label: string;
   name: string;
-  type?: 'text' | 'email' | 'password' | 'number' | 'search';
+  type?: 'text' | 'email' | 'password' | 'number' | 'search' | 'date';
   id?: string;
   value: string;
   onChange: (event: ChangeEvent<HTMLInputElement>) => void;
