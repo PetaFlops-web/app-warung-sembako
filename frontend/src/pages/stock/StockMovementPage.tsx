@@ -24,6 +24,7 @@ export interface StockMovementPageProps {
   userName: string;
   initialState?: StockMovementUiState;
   initialEmpty?: boolean;
+  onNavSelect?: (key: NavigationKey) => void;
 }
 
 function formatMovementDate(isoString: string): string {
@@ -58,6 +59,7 @@ export function StockMovementPage({
   userName,
   initialState = 'ready',
   initialEmpty = false,
+  onNavSelect,
 }: StockMovementPageProps) {
   const [products, setProducts] = useState<ProductItem[]>(() => getInitialFisikProducts());
   const [movements, setMovements] = useState<readonly StockMovementRecord[]>(() =>
@@ -223,6 +225,10 @@ export function StockMovementPage({
   };
 
   const handleNavSelect = (key: NavigationKey) => {
+    if (onNavSelect) {
+      onNavSelect(key);
+      return;
+    }
     if (key === 'stock-movements') return;
     const targetItem = NAVIGATION_ITEMS.find((item) => item.key === key);
     setFeedbackMessage(`Simulasi: navigasi ke menu "${targetItem?.label ?? key}" belum dihubungkan ke router.`);

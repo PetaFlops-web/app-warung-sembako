@@ -12,6 +12,7 @@ export interface CategoryPageProps {
   userRole: UserRole;
   userName: string;
   initialCategories?: readonly CategoryItem[];
+  onNavSelect?: (key: NavigationKey) => void;
 }
 
 // Halaman pengelolaan kategori produk berbasis data simulasi lokal dan shell ApplicationLayout.
@@ -19,6 +20,7 @@ export function CategoryPage({
   userRole,
   userName,
   initialCategories = CATEGORIES_DUMMY_PAYLOAD.data,
+  onNavSelect,
 }: CategoryPageProps) {
   // State daftar kategori simulasi dan pesan umpan balik aksesibel.
   const [categories, setCategories] = useState<readonly CategoryItem[]>(() => initialCategories);
@@ -137,6 +139,10 @@ export function CategoryPage({
 
   // Menangani pemilihan menu navigasi pada shell selama mode pratinjau tanpa router.
   const handleNavSelect = (key: NavigationKey) => {
+    if (onNavSelect) {
+      onNavSelect(key);
+      return;
+    }
     // Mengabaikan aksi ketika pengguna memilih menu Kategori yang sedang aktif.
     if (key === 'categories') {
       return;

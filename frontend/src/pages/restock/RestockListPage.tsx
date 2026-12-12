@@ -15,6 +15,7 @@ export interface RestockListPageProps {
   userName: string;
   initialState?: RestockListUiState;
   initialEmpty?: boolean;
+  onNavSelect?: (key: NavigationKey) => void;
 }
 
 export function RestockListPage({
@@ -22,6 +23,7 @@ export function RestockListPage({
   userName,
   initialState = 'ready',
   initialEmpty = false,
+  onNavSelect,
 }: RestockListPageProps) {
   const [allItems] = useState<readonly RestockListItem[]>(() => (initialEmpty ? [] : getRestockDummyItems()));
   const [uiState, setUiState] = useState<RestockListUiState>(initialState);
@@ -64,6 +66,10 @@ export function RestockListPage({
   };
 
   const handleNavSelect = (key: NavigationKey) => {
+    if (onNavSelect) {
+      onNavSelect(key);
+      return;
+    }
     if (key === 'restock-list') return;
     const targetItem = NAVIGATION_ITEMS.find((item) => item.key === key);
     setNavNotice(`Simulasi: navigasi ke menu "${targetItem?.label ?? key}" belum dihubungkan ke router.`);

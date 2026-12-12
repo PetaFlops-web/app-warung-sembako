@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Button } from '../../components/ui/Button';
 import { TextField } from '../../components/ui/TextField';
+import { useSimulatedAuth } from '../../contexts/SimulatedAuthContext';
 
 interface FieldErrors {
   identifier?: string;
@@ -31,6 +33,8 @@ const SIMULATED_ACCOUNTS: readonly SimulatedAccount[] = [
 ];
 
 export function LoginPage() {
+  const navigate = useNavigate();
+  const { login } = useSimulatedAuth();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -97,6 +101,8 @@ export function LoginPage() {
       }
 
       setSimulatedSession(matchedAccount);
+      login({ name: matchedAccount.name, role: matchedAccount.role });
+      navigate('/dashboard', { replace: true });
     }, 650);
   };
 

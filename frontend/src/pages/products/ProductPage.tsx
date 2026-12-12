@@ -35,6 +35,7 @@ export interface ProductPageProps {
   userName: string;
   initialProducts?: readonly ProductItem[];
   initialListState?: ProductListUiState;
+  onNavSelect?: (key: NavigationKey) => void;
 }
 
 const STATUS_FILTER_OPTIONS: readonly {
@@ -53,6 +54,7 @@ export function ProductPage({
   userName,
   initialProducts = PRODUCTS_DUMMY_PAYLOAD.data,
   initialListState = 'ready',
+  onNavSelect,
 }: ProductPageProps) {
   const isOwner = userRole === 'OWNER';
 
@@ -324,6 +326,10 @@ export function ProductPage({
   };
 
   const handleNavSelect = (key: NavigationKey) => {
+    if (onNavSelect) {
+      onNavSelect(key);
+      return;
+    }
     if (key === 'products') {
       setViewMode('list');
       setSelectedProductId(null);
