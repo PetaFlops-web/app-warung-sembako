@@ -1,4 +1,5 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react';
+import { AlertTriangle } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import type { ProductItem } from './productDummyData';
 
@@ -98,7 +99,7 @@ export function ProductDeleteModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-main-text/75 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-text-primary/50 p-4"
       onClick={() => {
         if (!isDeleting) {
           onClose();
@@ -115,12 +116,15 @@ export function ProductDeleteModal({
         onKeyDown={handleDialogKeyDown}
         className="w-full max-w-md rounded-dialog border border-border bg-surface p-6"
       >
-        <h2 id="delete-product-modal-title" className="text-heading-2 text-main-text">
+        <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-control bg-feedback-danger-bg text-feedback-danger">
+          <AlertTriangle className="h-5 w-5" aria-hidden="true" />
+        </div>
+        <h2 id="delete-product-modal-title" className="text-heading-2 text-text-primary">
           Hapus produk ini?
         </h2>
 
-        <p id="delete-product-modal-description" className="mt-3 text-body text-secondary-text">
-          <span className="font-semibold text-main-text">{product.nama}</span> akan dinonaktifkan dan tidak lagi muncul
+        <p id="delete-product-modal-description" className="mt-3 text-body text-text-secondary">
+          <span className="font-semibold text-text-primary">{product.nama}</span> akan dinonaktifkan dan tidak lagi muncul
           di daftar produk (soft delete). Data produk dan riwayat stok tetap tersimpan.
         </p>
 
@@ -130,7 +134,7 @@ export function ProductDeleteModal({
             type="button"
             disabled={isDeleting}
             onClick={onClose}
-            className="inline-flex h-control w-full items-center justify-center rounded-control border border-border bg-surface px-4 text-label text-main-text transition-colors hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer md:w-auto"
+            className="inline-flex h-control w-full items-center justify-center rounded-control border border-border bg-surface px-4 text-label text-text-primary transition-colors hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer md:w-auto"
           >
             Batal
           </button>

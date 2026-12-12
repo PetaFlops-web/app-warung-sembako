@@ -1,3 +1,4 @@
+import { ArrowLeft } from 'lucide-react';
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Button } from '../../components/ui/Button';
 import { SelectField } from '../../components/ui/SelectField';
@@ -45,8 +46,8 @@ const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png']);
 
 const INVENTORY_TYPE_OPTIONS = [
-  { value: 'TRACKED', label: 'Dipantau (TRACKED)' },
-  { value: 'NOT_TRACKED', label: 'Tidak Dipantau (NOT_TRACKED)' },
+  { value: 'fisik', label: 'Dipantau (Fisik)' },
+  { value: 'non-fisik', label: 'Tidak Dipantau (Non-Fisik)' },
 ] as const;
 
 // Form tambah dan edit produk OWNER sesuai desain Figma dan batasan schema PATCH.
@@ -65,11 +66,11 @@ export function ProductFormView({
   const [satuan, setSatuan] = useState(() => (isEdit && initialProduct ? initialProduct.satuan : ''));
   const [hargaJual, setHargaJual] = useState(() => (isEdit && initialProduct ? String(initialProduct.harga_jual) : ''));
   const [jenisPersediaan, setJenisPersediaan] = useState<InventoryType>(() =>
-    isEdit && initialProduct ? initialProduct.jenis_persediaan : 'TRACKED'
+    isEdit && initialProduct ? initialProduct.jenis_persediaan : 'fisik'
   );
   const [stokMinimum, setStokMinimum] = useState(() => {
     if (isEdit && initialProduct) {
-      return initialProduct.jenis_persediaan === 'NOT_TRACKED' ? '0' : String(initialProduct.stok_minimum);
+      return initialProduct.jenis_persediaan === 'non-fisik' ? '0' : String(initialProduct.stok_minimum);
     }
     return '';
   });
@@ -93,7 +94,7 @@ export function ProductFormView({
     };
   }, []);
 
-  const isNotTracked = jenisPersediaan === 'NOT_TRACKED';
+  const isNotTracked = jenisPersediaan === 'non-fisik';
 
   const clearFieldError = (field: keyof FormErrors) => {
     if (errors[field]) {
@@ -108,13 +109,13 @@ export function ProductFormView({
     clearFieldError('stokMinimum');
     clearFieldError('stokAwal');
 
-    // Sesuai aturan: NOT_TRACKED otomatis mengunci stok minimum menjadi 0.
-    if (nextType === 'NOT_TRACKED') {
+    // Sesuai aturan: non-fisik otomatis mengunci stok minimum menjadi 0.
+    if (nextType === 'non-fisik') {
       setStokMinimum('0');
       if (!isEdit) {
         setStokAwal('');
       }
-    } else if (isEdit && initialProduct?.jenis_persediaan === 'TRACKED') {
+    } else if (isEdit && initialProduct?.jenis_persediaan === 'fisik') {
       setStokMinimum(String(initialProduct.stok_minimum));
     } else if (stokMinimum === '0') {
       setStokMinimum('');
@@ -281,22 +282,25 @@ export function ProductFormView({
           onClick={onCancel}
           className="font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary cursor-pointer"
         >
-          Produk
+          <span className="inline-flex items-center gap-1.5">
+            <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Produk</span>
+          </span>
         </button>
-        <span className="text-secondary-text" aria-hidden="true">
+        <span className="text-text-secondary" aria-hidden="true">
           /
         </span>
-        <span className="text-secondary-text">{isEdit ? 'Edit produk' : 'Tambah produk'}</span>
+        <span className="text-text-secondary">{isEdit ? 'Edit produk' : 'Tambah produk'}</span>
       </nav>
 
       <div className="space-y-1.5">
         <div className="flex flex-wrap items-center gap-2.5">
-          <h1 className="text-heading-1 text-main-text">{isEdit ? 'Edit produk' : 'Tambah produk'}</h1>
-          <span className="inline-flex items-center rounded-control border border-accent/40 bg-accent/15 px-2.5 py-0.5 text-caption font-semibold text-main-text">
+          <h1 className="text-heading-1 text-text-primary">{isEdit ? 'Edit produk' : 'Tambah produk'}</h1>
+          <span className="inline-flex items-center rounded-control border border-accent/40 bg-accent/15 px-2.5 py-0.5 text-caption font-semibold text-text-primary">
             DATA SIMULASI
           </span>
         </div>
-        <p className="text-body text-secondary-text">
+        <p className="text-body text-text-secondary">
           {isEdit && initialProduct
             ? `Perbarui informasi ${initialProduct.nama}. Jumlah stok hanya diubah melalui Pergerakan Stok.`
             : 'Tambahkan produk baru ke daftar simulasi lokal.'}
@@ -438,7 +442,7 @@ export function ProductFormView({
 
           {!isEdit && (
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="product-image-input" className="text-label text-main-text">
+              <label htmlFor="product-image-input" className="text-label text-text-primary">
                 Upload gambar (opsional)
               </label>
 
@@ -460,7 +464,7 @@ export function ProductFormView({
                 >
                   Pilih gambar
                 </Button>
-                <span className="text-body text-secondary-text">{selectedFileName ?? 'Belum ada gambar'}</span>
+                <span className="text-body text-text-secondary">{selectedFileName ?? 'Belum ada gambar'}</span>
                 {selectedFileName && (
                   <button
                     type="button"
@@ -478,7 +482,7 @@ export function ProductFormView({
                   {errors.gambar}
                 </p>
               ) : (
-                <p className="text-caption text-secondary-text">JPEG atau PNG · maksimal 5 MB</p>
+                <p className="text-caption text-text-secondary">JPEG atau PNG · maksimal 5 MB</p>
               )}
 
               {previewUrl && (

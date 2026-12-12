@@ -1,6 +1,6 @@
 import { CATEGORIES_DUMMY_PAYLOAD } from '../categories/categoriesDummyData';
 
-export type InventoryType = 'TRACKED' | 'NOT_TRACKED';
+export type InventoryType = 'fisik' | 'non-fisik';
 export type StockStatus = 'NORMAL' | 'LOW' | 'OUT_OF_STOCK';
 
 export interface ProductCategoryRef {
@@ -39,7 +39,7 @@ export const STOCK_STATUS_LABELS: Record<StockStatus, string> = {
 
 // Menghitung status stok produk berdasarkan jenis persediaan dan ambang minimum.
 export function computeStockStatus(stock: number, minStock: number, inventoryType: InventoryType): StockStatus | null {
-  if (inventoryType === 'NOT_TRACKED') {
+  if (inventoryType === 'non-fisik') {
     return null;
   }
 
@@ -59,7 +59,7 @@ export function getStockBadgeInfo(product: Pick<ProductItem, 'jenis_persediaan' 
   label: string;
   className: string;
 } {
-  if (product.jenis_persediaan === 'NOT_TRACKED' || product.status_stok === null) {
+  if (product.jenis_persediaan === 'non-fisik' || product.status_stok === null) {
     return {
       label: 'Tidak Dipantau',
       className: 'bg-stock-untracked/12 text-stock-untracked border-stock-untracked/30',
@@ -120,7 +120,7 @@ export const PRODUCTS_DUMMY_PAYLOAD: ProductsSimulationPayload = {
       stok_minimum: 8,
       status_stok: 'LOW',
       status_stok_label: STOCK_STATUS_LABELS.LOW,
-      jenis_persediaan: 'TRACKED',
+      jenis_persediaan: 'fisik',
       gambar_id: null,
       gambar_url: null,
       aktif: true,
@@ -137,7 +137,7 @@ export const PRODUCTS_DUMMY_PAYLOAD: ProductsSimulationPayload = {
       stok_minimum: 12,
       status_stok: 'OUT_OF_STOCK',
       status_stok_label: STOCK_STATUS_LABELS.OUT_OF_STOCK,
-      jenis_persediaan: 'TRACKED',
+      jenis_persediaan: 'fisik',
       gambar_id: null,
       gambar_url: null,
       aktif: true,
@@ -154,7 +154,7 @@ export const PRODUCTS_DUMMY_PAYLOAD: ProductsSimulationPayload = {
       stok_minimum: 10,
       status_stok: 'OUT_OF_STOCK',
       status_stok_label: STOCK_STATUS_LABELS.OUT_OF_STOCK,
-      jenis_persediaan: 'TRACKED',
+      jenis_persediaan: 'fisik',
       gambar_id: null,
       gambar_url: null,
       aktif: true,
@@ -171,7 +171,7 @@ export const PRODUCTS_DUMMY_PAYLOAD: ProductsSimulationPayload = {
       stok_minimum: 5,
       status_stok: 'NORMAL',
       status_stok_label: STOCK_STATUS_LABELS.NORMAL,
-      jenis_persediaan: 'TRACKED',
+      jenis_persediaan: 'fisik',
       gambar_id: null,
       gambar_url: null,
       aktif: true,
@@ -188,7 +188,7 @@ export const PRODUCTS_DUMMY_PAYLOAD: ProductsSimulationPayload = {
       stok_minimum: 0,
       status_stok: null,
       status_stok_label: null,
-      jenis_persediaan: 'NOT_TRACKED',
+      jenis_persediaan: 'non-fisik',
       gambar_id: null,
       gambar_url: null,
       aktif: true,

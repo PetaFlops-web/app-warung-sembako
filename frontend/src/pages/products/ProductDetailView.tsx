@@ -1,3 +1,4 @@
+import { ArrowLeft, Pencil, Trash2 } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { formatRupiah, formatStockQuantity, getStockBadgeInfo, type ProductItem } from './productDummyData';
 
@@ -11,7 +12,7 @@ export interface ProductDetailViewProps {
 
 // Tampilan detail produk responsif untuk OWNER dan KEEPER sesuai desain Figma.
 export function ProductDetailView({ product, isOwner, onBack, onEdit, onDelete }: ProductDetailViewProps) {
-  const isTracked = product.jenis_persediaan === 'TRACKED';
+  const isTracked = product.jenis_persediaan === 'fisik';
   const stockBadge = getStockBadgeInfo(product);
 
   return (
@@ -23,33 +24,42 @@ export function ProductDetailView({ product, isOwner, onBack, onEdit, onDelete }
           onClick={onBack}
           className="font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary cursor-pointer"
         >
-          Produk
+          <span className="inline-flex items-center gap-1.5">
+            <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Produk</span>
+          </span>
         </button>
-        <span className="text-secondary-text" aria-hidden="true">
+        <span className="text-text-secondary" aria-hidden="true">
           /
         </span>
-        <span className="text-secondary-text">Detail produk</span>
+        <span className="text-text-secondary">Detail produk</span>
       </nav>
 
       {/* Header judul produk dan tombol aksi khusus OWNER */}
       <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-heading-1 text-main-text">{product.nama}</h1>
-            <span className="inline-flex items-center rounded-control border border-accent/40 bg-accent/15 px-2.5 py-0.5 text-caption font-semibold text-main-text">
+            <h1 className="text-heading-1 text-text-primary">{product.nama}</h1>
+            <span className="inline-flex items-center rounded-control border border-accent/40 bg-accent/15 px-2.5 py-0.5 text-caption font-semibold text-text-primary">
               DATA SIMULASI
             </span>
           </div>
-          <p className="text-body text-secondary-text">Informasi produk dan status persediaan saat ini.</p>
+          <p className="text-body text-text-secondary">Informasi produk dan status persediaan saat ini.</p>
         </div>
 
         {isOwner && (
           <div className="flex flex-col gap-3 sm:flex-row md:shrink-0">
             <Button variant="secondary" onClick={() => onEdit(product)} className="w-full sm:w-auto">
-              Edit
+              <span className="inline-flex items-center gap-2">
+                <Pencil className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Edit</span>
+              </span>
             </Button>
             <Button variant="danger" onClick={() => onDelete(product)} className="w-full sm:w-auto">
-              Hapus
+              <span className="inline-flex items-center gap-2">
+                <Trash2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Hapus</span>
+              </span>
             </Button>
           </div>
         )}
@@ -62,7 +72,7 @@ export function ProductDetailView({ product, isOwner, onBack, onEdit, onDelete }
             {product.gambar_url ? (
               <img src={product.gambar_url} alt={product.nama} className="h-full w-full object-cover" />
             ) : (
-              <div className="flex flex-col items-center gap-2 p-6 text-center text-secondary-text">
+              <div className="flex flex-col items-center gap-2 p-6 text-center text-text-secondary">
                 <svg
                   className="h-12 w-12 text-primary/60"
                   viewBox="0 0 24 24"
@@ -82,7 +92,7 @@ export function ProductDetailView({ product, isOwner, onBack, onEdit, onDelete }
             )}
           </div>
 
-          <p className="mt-3 text-caption text-secondary-text">
+          <p className="mt-3 text-caption text-text-secondary">
             {product.gambar_url ? 'Pratinjau gambar lokal · data simulasi' : 'Gambar ilustrasi · data simulasi'}
           </p>
 
@@ -99,49 +109,52 @@ export function ProductDetailView({ product, isOwner, onBack, onEdit, onDelete }
         </div>
 
         <div className="rounded-dialog border border-border bg-surface p-6 lg:col-span-8">
-          <h2 className="text-heading-3 text-main-text">Informasi Produk</h2>
+          <h2 className="text-heading-3 text-text-primary">Informasi Produk</h2>
 
           <dl className="mt-5 grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
             <div>
-              <dt className="text-caption text-secondary-text">Kategori</dt>
-              <dd className="mt-1 text-body font-semibold text-main-text">{product.kategori.nama}</dd>
+              <dt className="text-caption text-text-secondary">Kategori</dt>
+              <dd className="mt-1 text-body font-semibold text-text-primary">{product.kategori.nama}</dd>
             </div>
 
             <div>
-              <dt className="text-caption text-secondary-text">Satuan</dt>
-              <dd className="mt-1 text-body font-semibold text-main-text">{product.satuan}</dd>
+              <dt className="text-caption text-text-secondary">Satuan</dt>
+              <dd className="mt-1 text-body font-semibold text-text-primary">{product.satuan}</dd>
             </div>
 
             <div>
-              <dt className="text-caption text-secondary-text">Harga jual</dt>
-              <dd className="mt-1 text-body font-semibold text-main-text">{formatRupiah(product.harga_jual)}</dd>
+              <dt className="text-caption text-text-secondary">Harga jual</dt>
+              <dd className="mt-1 text-body font-semibold text-text-primary">{formatRupiah(product.harga_jual)}</dd>
             </div>
 
             <div>
-              <dt className="text-caption text-secondary-text">Jenis persediaan</dt>
-              <dd className="mt-1 text-body font-semibold text-main-text">
-                {isTracked ? 'Dipantau (TRACKED)' : 'Tidak Dipantau (NOT_TRACKED)'}
+              <dt className="text-caption text-text-secondary">Jenis persediaan</dt>
+              <dd className="mt-1 text-body font-semibold text-text-primary">
+                {isTracked ? 'Dipantau (Fisik)' : 'Tidak Dipantau (Non-Fisik)'}
               </dd>
             </div>
 
             <div>
-              <dt className="text-caption text-secondary-text">Stok saat ini</dt>
-              <dd className="mt-1 text-body font-semibold text-main-text">
+              <dt className="text-caption text-text-secondary">Stok saat ini</dt>
+              <dd className="mt-1 text-body font-semibold text-text-primary">
                 {isTracked ? `${formatStockQuantity(product.jumlah_stok)} ${product.satuan}` : '—'}
               </dd>
             </div>
 
             <div>
-              <dt className="text-caption text-secondary-text">Stok minimum</dt>
-              <dd className="mt-1 text-body font-semibold text-main-text">
+              <dt className="text-caption text-text-secondary">Stok minimum</dt>
+              <dd className="mt-1 text-body font-semibold text-text-primary">
                 {isTracked ? `${formatStockQuantity(product.stok_minimum)} ${product.satuan}` : '—'}
               </dd>
             </div>
           </dl>
 
           {!isTracked && (
-            <div className="mt-6 rounded-control border border-border bg-background px-4 py-3 text-body text-secondary-text">
-              Produk ini tidak memiliki stok fisik yang dipantau.
+            <div className="mt-6 rounded-control border border-border bg-background px-4 py-3 text-body text-text-secondary">
+              <span className="inline-flex items-center gap-1.5">
+            <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Produk</span>
+          </span> ini tidak memiliki stok fisik yang dipantau.
             </div>
           )}
 

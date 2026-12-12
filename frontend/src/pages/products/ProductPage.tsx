@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { Eye, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { ApplicationLayout } from '../../components/layout/ApplicationLayout';
 import { NAVIGATION_ITEMS, type NavigationKey, type UserRole } from '../../components/layout/navigationItems';
 import { Button } from '../../components/ui/Button';
@@ -123,7 +124,7 @@ export function ProductPage({
       }
 
       if (selectedStatusFilter !== 'ALL') {
-        // Produk NOT_TRACKED memiliki status_stok null sehingga tidak masuk ke Normal/Menipis/Habis.
+        // Produk non-fisik memiliki status_stok null sehingga tidak masuk ke Normal/Menipis/Habis.
         if (product.status_stok !== selectedStatusFilter) {
           return false;
         }
@@ -217,7 +218,7 @@ export function ProductPage({
     const nowIso = new Date().toISOString();
 
     if (viewMode === 'add') {
-      const initialStock = values.jenisPersediaan === 'NOT_TRACKED' ? 0 : (values.stokAwal ?? 0);
+      const initialStock = values.jenisPersediaan === 'non-fisik' ? 0 : (values.stokAwal ?? 0);
       const stockStatus = computeStockStatus(initialStock, values.stokMinimum, values.jenisPersediaan);
 
       if (values.gambarPreviewUrl) {
@@ -231,7 +232,7 @@ export function ProductPage({
         satuan: values.satuan,
         harga_jual: values.hargaJual,
         jumlah_stok: initialStock,
-        stok_minimum: values.jenisPersediaan === 'NOT_TRACKED' ? 0 : values.stokMinimum,
+        stok_minimum: values.jenisPersediaan === 'non-fisik' ? 0 : values.stokMinimum,
         status_stok: stockStatus,
         status_stok_label: stockStatus === null ? null : STOCK_STATUS_LABELS[stockStatus],
         jenis_persediaan: values.jenisPersediaan,
@@ -254,7 +255,7 @@ export function ProductPage({
     }
 
     if (viewMode === 'edit' && selectedProduct) {
-      const nextMinStock = values.jenisPersediaan === 'NOT_TRACKED' ? 0 : values.stokMinimum;
+      const nextMinStock = values.jenisPersediaan === 'non-fisik' ? 0 : values.stokMinimum;
       const nextStatus = computeStockStatus(selectedProduct.jumlah_stok, nextMinStock, values.jenisPersediaan);
 
       setProducts((prev) =>
@@ -423,12 +424,12 @@ export function ProductPage({
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-heading-1 text-main-text">Produk</h1>
-              <span className="inline-flex items-center rounded-control border border-accent/40 bg-accent/15 px-2.5 py-0.5 text-caption font-semibold text-main-text">
+              <h1 className="text-heading-1 text-text-primary">Produk</h1>
+              <span className="inline-flex items-center rounded-control border border-accent/40 bg-accent/15 px-2.5 py-0.5 text-caption font-semibold text-text-primary">
                 DATA SIMULASI
               </span>
             </div>
-            <p className="text-body text-secondary-text">
+            <p className="text-body text-text-secondary">
               {isOwner
                 ? 'Kelola daftar produk, harga jual, dan batas stok minimum warung.'
                 : 'Lihat daftar produk, harga jual, dan ketersediaan stok warung.'}
@@ -437,7 +438,10 @@ export function ProductPage({
 
           {isOwner && (
             <Button variant="primary" onClick={handleOpenAdd} className="w-full md:w-auto">
-              Tambah Produk
+              <span className="inline-flex items-center gap-2">
+                <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Tambah Produk</span>
+              </span>
             </Button>
           )}
         </div>
@@ -463,7 +467,10 @@ export function ProductPage({
                 className="flex-1"
               />
               <Button type="submit" variant="secondary" className="w-full sm:w-auto">
-                Cari
+                <span className="inline-flex items-center gap-2">
+                  <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Cari</span>
+                </span>
               </Button>
             </form>
 
@@ -492,7 +499,7 @@ export function ProductPage({
                   className={`inline-flex h-9 items-center rounded-control border px-3.5 text-label transition-colors cursor-pointer ${
                     isSelected
                       ? 'border-primary bg-primary text-surface'
-                      : 'border-border bg-surface text-main-text hover:bg-background'
+                      : 'border-border bg-surface text-text-primary hover:bg-background'
                   }`}
                 >
                   {option.label}
@@ -509,13 +516,13 @@ export function ProductPage({
             aria-live="polite"
             className="rounded-dialog border border-border bg-surface p-8 text-center"
           >
-            <p className="text-body font-semibold text-main-text">Memuat produk…</p>
-            <p className="mt-1 text-caption text-secondary-text">Menyiapkan data simulasi produk warung.</p>
+            <p className="text-body font-semibold text-text-primary">Memuat produk…</p>
+            <p className="mt-1 text-caption text-text-secondary">Menyiapkan data simulasi produk warung.</p>
           </div>
         ) : listState === 'error' ? (
           <div role="alert" className="rounded-dialog border border-stock-out/40 bg-surface p-8 text-center">
-            <h2 className="text-heading-3 text-main-text">Daftar produk gagal dimuat</h2>
-            <p className="mt-1 text-body text-secondary-text">
+            <h2 className="text-heading-3 text-text-primary">Daftar produk gagal dimuat</h2>
+            <p className="mt-1 text-body text-text-secondary">
               Terjadi kendala saat menampilkan data produk. Silakan coba lagi.
             </p>
             <div className="mt-5 flex justify-center">
@@ -526,8 +533,8 @@ export function ProductPage({
           </div>
         ) : activeProducts.length === 0 ? (
           <div className="rounded-dialog border border-border bg-surface p-8 text-center">
-            <h2 className="text-heading-3 text-main-text">Belum ada produk</h2>
-            <p className="mt-1 text-body text-secondary-text">
+            <h2 className="text-heading-3 text-text-primary">Belum ada produk</h2>
+            <p className="mt-1 text-body text-text-secondary">
               {isOwner
                 ? 'Tambahkan produk pertama untuk mulai memantau harga dan stok.'
                 : 'Belum ada data produk yang tersedia saat ini.'}
@@ -535,15 +542,18 @@ export function ProductPage({
             {isOwner && (
               <div className="mt-5 flex justify-center">
                 <Button variant="primary" onClick={handleOpenAdd}>
-                  Tambah produk
+                  <span className="inline-flex items-center gap-2">
+                    <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>Tambah produk</span>
+                  </span>
                 </Button>
               </div>
             )}
           </div>
         ) : filteredProducts.length === 0 ? (
           <div className="rounded-dialog border border-border bg-surface p-8 text-center">
-            <h2 className="text-heading-3 text-main-text">Produk tidak ditemukan</h2>
-            <p className="mt-1 text-body text-secondary-text">
+            <h2 className="text-heading-3 text-text-primary">Produk tidak ditemukan</h2>
+            <p className="mt-1 text-body text-text-secondary">
               Tidak ada produk yang sesuai dengan kata kunci atau filter yang dipilih.
             </p>
             {hasActiveFilter && (
@@ -560,7 +570,7 @@ export function ProductPage({
             <div className="hidden overflow-x-auto rounded-dialog border border-border bg-surface md:block">
               <table className="w-full border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-border bg-background/60 text-caption font-semibold text-secondary-text">
+                  <tr className="border-b border-border bg-background/60 text-caption font-semibold text-text-secondary">
                     <th className="px-4 py-3">Produk</th>
                     <th className="px-4 py-3">Kategori</th>
                     <th className="px-4 py-3">Satuan</th>
@@ -571,16 +581,16 @@ export function ProductPage({
                     <th className="px-4 py-3 text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border text-body text-main-text">
+                <tbody className="divide-y divide-border text-body text-text-primary">
                   {filteredProducts.map((product) => {
-                    const isTracked = product.jenis_persediaan === 'TRACKED';
+                    const isTracked = product.jenis_persediaan === 'fisik';
                     const badge = getStockBadgeInfo(product);
 
                     return (
                       <tr key={product.id} className="h-table-row transition-colors hover:bg-background/40">
-                        <td className="px-4 py-3 font-semibold text-main-text">{product.nama}</td>
-                        <td className="px-4 py-3 text-secondary-text">{product.kategori.nama}</td>
-                        <td className="px-4 py-3 text-secondary-text">{product.satuan}</td>
+                        <td className="px-4 py-3 font-semibold text-text-primary">{product.nama}</td>
+                        <td className="px-4 py-3 text-text-secondary">{product.kategori.nama}</td>
+                        <td className="px-4 py-3 text-text-secondary">{product.satuan}</td>
                         <td className="px-4 py-3 font-medium">{formatRupiah(product.harga_jual)}</td>
                         <td className="px-4 py-3">{isTracked ? formatStockQuantity(product.jumlah_stok) : '—'}</td>
                         <td className="px-4 py-3">{isTracked ? formatStockQuantity(product.stok_minimum) : '—'}</td>
@@ -598,23 +608,32 @@ export function ProductPage({
                               onClick={() => handleOpenDetail(product)}
                               className="text-label font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary cursor-pointer"
                             >
-                              Detail
+                              <span className="inline-flex items-center gap-1.5">
+                              <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
+                              <span>Detail</span>
+                            </span>
                             </button>
                             {isOwner && (
                               <>
                                 <button
                                   type="button"
                                   onClick={() => handleOpenEdit(product)}
-                                  className="text-label font-semibold text-main-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary cursor-pointer"
+                                  className="text-label font-semibold text-text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary cursor-pointer"
                                 >
-                                  Edit
+                                  <span className="inline-flex items-center gap-1.5">
+                                <Pencil className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                <span>Edit</span>
+                              </span>
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => handleOpenDeleteModal(product)}
                                   className="text-label font-semibold text-stock-out hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stock-out cursor-pointer"
                                 >
-                                  Hapus
+                                  <span className="inline-flex items-center gap-1.5">
+                                <Trash2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                <span>Hapus</span>
+                              </span>
                                 </button>
                               </>
                             )}
@@ -630,15 +649,15 @@ export function ProductPage({
             {/* Kartu Produk Mobile */}
             <div className="space-y-3 md:hidden">
               {filteredProducts.map((product) => {
-                const isTracked = product.jenis_persediaan === 'TRACKED';
+                const isTracked = product.jenis_persediaan === 'fisik';
                 const badge = getStockBadgeInfo(product);
 
                 return (
                   <article key={product.id} className="rounded-dialog border border-border bg-surface p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <h2 className="text-body-large font-semibold text-main-text">{product.nama}</h2>
-                        <p className="text-caption text-secondary-text">
+                        <h2 className="text-body-large font-semibold text-text-primary">{product.nama}</h2>
+                        <p className="text-caption text-text-secondary">
                           {product.kategori.nama} · {product.satuan}
                         </p>
                       </div>
@@ -651,18 +670,18 @@ export function ProductPage({
 
                     <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-border pt-3 text-caption">
                       <div>
-                        <dt className="text-secondary-text">Harga jual</dt>
-                        <dd className="mt-0.5 font-semibold text-main-text">{formatRupiah(product.harga_jual)}</dd>
+                        <dt className="text-text-secondary">Harga jual</dt>
+                        <dd className="mt-0.5 font-semibold text-text-primary">{formatRupiah(product.harga_jual)}</dd>
                       </div>
                       <div>
-                        <dt className="text-secondary-text">Stok</dt>
-                        <dd className="mt-0.5 font-semibold text-main-text">
+                        <dt className="text-text-secondary">Stok</dt>
+                        <dd className="mt-0.5 font-semibold text-text-primary">
                           {isTracked ? formatStockQuantity(product.jumlah_stok) : '—'}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-secondary-text">Minimum</dt>
-                        <dd className="mt-0.5 font-semibold text-main-text">
+                        <dt className="text-text-secondary">Minimum</dt>
+                        <dd className="mt-0.5 font-semibold text-text-primary">
                           {isTracked ? formatStockQuantity(product.stok_minimum) : '—'}
                         </dd>
                       </div>
@@ -670,15 +689,24 @@ export function ProductPage({
 
                     <div className="mt-4 flex flex-wrap gap-2 border-t border-border pt-3">
                       <Button variant="secondary" onClick={() => handleOpenDetail(product)} className="flex-1">
-                        Detail
+                        <span className="inline-flex items-center gap-2">
+                          <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          <span>Detail</span>
+                        </span>
                       </Button>
                       {isOwner && (
                         <>
                           <Button variant="secondary" onClick={() => handleOpenEdit(product)} className="flex-1">
-                            Edit
+                            <span className="inline-flex items-center gap-2">
+                              <Pencil className="h-4 w-4 shrink-0" aria-hidden="true" />
+                              <span>Edit</span>
+                            </span>
                           </Button>
                           <Button variant="danger" onClick={() => handleOpenDeleteModal(product)} className="flex-1">
-                            Hapus
+                            <span className="inline-flex items-center gap-2">
+                              <Trash2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                              <span>Hapus</span>
+                            </span>
                           </Button>
                         </>
                       )}
@@ -714,7 +742,7 @@ export function ProductPage({
         {navNotice && (
           <div
             role="status"
-            className="rounded-control border border-border bg-surface px-4 py-3 text-body text-secondary-text"
+            className="rounded-control border border-border bg-surface px-4 py-3 text-body text-text-secondary"
           >
             {navNotice}
           </div>
