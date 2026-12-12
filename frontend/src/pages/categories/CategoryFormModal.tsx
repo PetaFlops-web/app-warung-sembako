@@ -223,7 +223,7 @@ export function CategoryFormModal({
   const formKey = `${mode}-${initialCategory?.id ?? 'new'}`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-main-text/75 p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-text-primary/50 p-4" onClick={onClose}>
       <div
         ref={dialogRef}
         role="dialog"
@@ -233,7 +233,7 @@ export function CategoryFormModal({
         onKeyDown={handleDialogKeyDown}
         className="w-full max-w-md rounded-dialog border border-border bg-surface p-6"
       >
-        <h2 id="category-modal-title" className="text-heading-2 text-main-text">
+        <h2 id="category-modal-title" className="text-heading-2 text-text-primary">
           {modalTitle}
         </h2>
 
