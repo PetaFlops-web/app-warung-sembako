@@ -3,11 +3,13 @@ import {
   ArrowLeftRight,
   ClipboardList,
   LayoutDashboard,
+  LogOut,
   Package,
   Shapes,
   X,
   type LucideIcon,
 } from 'lucide-react';
+import { Button } from '../ui/Button';
 import {
   NAVIGATION_ITEMS,
   type NavigationKey,
@@ -31,6 +33,7 @@ export interface MobileNavigationDrawerProps {
   triggerRef: RefObject<HTMLButtonElement | null>;
   onClose: () => void;
   onNavSelect: (key: NavigationKey) => void;
+  onLogout: () => void;
 }
 
 // Selector elemen yang dapat menerima fokus keyboard di dalam drawer.
@@ -46,6 +49,7 @@ export function MobileNavigationDrawer({
   triggerRef,
   onClose,
   onNavSelect,
+  onLogout,
 }: MobileNavigationDrawerProps) {
   // Referensi panel drawer dan tombol tutup untuk pengelolaan fokus modal.
   const drawerRef = useRef<HTMLDivElement | null>(null);
@@ -166,6 +170,12 @@ export function MobileNavigationDrawer({
     onClose();
   };
 
+  // Menutup drawer mobile terlebih dahulu sebelum menjalankan aksi keluar.
+  const handleLogout = () => {
+    onClose();
+    onLogout();
+  };
+
   // Tidak merender DOM drawer ketika tertutup agar navigasi keyboard di belakang tetap bersih.
   if (!isOpen) {
     return null;
@@ -245,6 +255,17 @@ export function MobileNavigationDrawer({
           <p className="mt-1 text-caption text-text-secondary">
             Navigasi sama untuk OWNER dan KEEPER. Tindakan sesuai hak akses.
           </p>
+          <div className="mt-4">
+            <Button
+              type="button"
+              variant="secondary"
+              fullWidth
+              onClick={handleLogout}
+            >
+              <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Keluar</span>
+            </Button>
+          </div>
         </div>
       </div>
     </div>

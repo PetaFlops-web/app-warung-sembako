@@ -2,10 +2,12 @@ import {
   ArrowLeftRight,
   ClipboardList,
   LayoutDashboard,
+  LogOut,
   Package,
   Shapes,
   type LucideIcon,
 } from 'lucide-react';
+import { Button } from '../ui/Button';
 import {
   NAVIGATION_ITEMS,
   type NavigationKey,
@@ -25,6 +27,7 @@ export interface DesktopSidebarProps {
   activeNavKey: NavigationKey;
   userRole: UserRole;
   onNavSelect: (key: NavigationKey) => void;
+  onLogout: () => void;
 }
 
 // Mengembalikan ringkasan hak akses singkat untuk footer sidebar sesuai peran.
@@ -42,6 +45,7 @@ export function DesktopSidebar({
   activeNavKey,
   userRole,
   onNavSelect,
+  onLogout,
 }: DesktopSidebarProps) {
   return (
     <aside
@@ -91,6 +95,17 @@ export function DesktopSidebar({
         <p className="mt-1 text-caption text-text-secondary">
           {getRoleFooterDescription(userRole)}
         </p>
+        <div className="mt-4">
+          <Button
+            type="button"
+            variant="secondary"
+            fullWidth
+            onClick={onLogout}
+          >
+            <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Keluar</span>
+          </Button>
+        </div>
       </div>
     </aside>
   );

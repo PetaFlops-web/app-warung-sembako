@@ -1,5 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Menu } from 'lucide-react';
+import { useSimulatedAuth } from '../../contexts/SimulatedAuthContext';
 import { DesktopSidebar } from './DesktopSidebar';
 import { MobileNavigationDrawer } from './MobileNavigationDrawer';
 import type { NavigationKey, UserRole } from './navigationItems';
@@ -26,6 +28,14 @@ export function ApplicationLayout({
   // State lokal drawer mobile dan referensi tombol hamburger untuk pengembalian fokus.
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
   const hamburgerButtonRef = useRef<HTMLButtonElement | null>(null);
+  const navigate = useNavigate();
+  const { logout } = useSimulatedAuth();
+
+  // Mengakhiri sesi simulasi dan mengarahkan pengguna ke halaman login.
+  const handleLogout = () => {
+    logout();
+    navigate('/login', { replace: true });
+  };
 
   // Membuka drawer navigasi pada tampilan mobile.
   const handleOpenDrawer = () => {
@@ -43,6 +53,7 @@ export function ApplicationLayout({
         activeNavKey={activeNavKey}
         userRole={userRole}
         onNavSelect={onNavSelect}
+        onLogout={handleLogout}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -102,6 +113,7 @@ export function ApplicationLayout({
         triggerRef={hamburgerButtonRef}
         onClose={handleCloseDrawer}
         onNavSelect={onNavSelect}
+        onLogout={handleLogout}
       />
     </div>
   );
