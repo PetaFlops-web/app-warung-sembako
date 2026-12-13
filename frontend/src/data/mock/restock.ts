@@ -1,23 +1,6 @@
-import {
-  computeStockStatus,
-  formatStockQuantity,
-  PRODUCTS_DUMMY_PAYLOAD,
-  type ProductCategoryRef,
-} from '../products/productDummyData';
-
-export type RestockStatusCode = 'OUT_OF_STOCK' | 'LOW';
-
-export interface RestockListItem {
-  id_produk: string;
-  nama: string;
-  kategori: ProductCategoryRef;
-  satuan: string;
-  jumlah_stok: number;
-  stok_minimum: number;
-  selisih_ke_stok_minimum: number;
-  status_stok: 'HABIS' | 'MENIPIS';
-  status_stok_kode: RestockStatusCode;
-}
+import { PRODUCTS_DUMMY_PAYLOAD } from './products';
+import type { RestockListItem } from '../../types/restock';
+import { computeStockStatus, formatStockQuantity } from '../../utils/stock';
 
 // Menurunkan daftar restock simulasi secara immutable dari PRODUCTS_DUMMY_PAYLOAD.
 // Hanya produk fisik yang berstatus OUT_OF_STOCK (Habis) atau LOW (Menipis) yang disertakan.

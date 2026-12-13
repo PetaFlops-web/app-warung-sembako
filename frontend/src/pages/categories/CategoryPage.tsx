@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Pencil, Plus, Trash2, X } from 'lucide-react';
 import { ApplicationLayout } from '../../components/layout/ApplicationLayout';
-import { NAVIGATION_ITEMS, type NavigationKey, type UserRole } from '../../components/layout/navigationItems';
+import { NAVIGATION_ITEMS, type NavigationKey } from '../../components/layout/navigationItems';
 import { Button } from '../../components/ui/Button';
-import { CATEGORIES_DUMMY_PAYLOAD, type CategoryItem } from './categoriesDummyData';
+import type { UserRole } from '../../types/auth';
+import type { CategoryItem } from '../../types/category';
+import { CATEGORIES_DUMMY_PAYLOAD } from '../../data/mock/categories';
 import { CategoryDeleteModal } from './CategoryDeleteModal';
 import { CategoryFormModal, type CategoryFormMode } from './CategoryFormModal';
 

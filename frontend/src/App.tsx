@@ -1,13 +1,14 @@
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { ApplicationLayout } from './components/layout/ApplicationLayout';
-import type { NavigationKey, UserRole } from './components/layout/navigationItems';
+import type { NavigationKey } from './components/layout/navigationItems';
+import type { UserRole } from './types/auth';
 import { Button } from './components/ui/Button';
 import { useSimulatedAuth } from './contexts/SimulatedAuthContext';
 import { LoginPage } from './pages/auth/LoginPage';
 import { CategoryPage } from './pages/categories/CategoryPage';
 import { DashboardPage } from './pages/dashboard/DashboardPage';
 import { ProductPage, type ProductListUiState } from './pages/products/ProductPage';
-import { PRODUCTS_DUMMY_PAYLOAD } from './pages/products/productDummyData';
+import { PRODUCTS_DUMMY_PAYLOAD } from './data/mock/products';
 import { RestockListPage, type RestockListUiState } from './pages/restock/RestockListPage';
 import { StockMovementPage, type StockMovementUiState } from './pages/stock/StockMovementPage';
 

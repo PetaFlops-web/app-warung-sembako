@@ -12,9 +12,6 @@ export interface NavigationItem {
   label: string;
 }
 
-// Peran pengguna yang didukung oleh tampilan shell aplikasi.
-export type UserRole = 'OWNER' | 'KEEPER';
-
 // Daftar lima menu navigasi utama sesuai desain Figma terbaru yang disetujui.
 export const NAVIGATION_ITEMS: readonly NavigationItem[] = [
   { key: 'dashboard', label: 'Dashboard' },

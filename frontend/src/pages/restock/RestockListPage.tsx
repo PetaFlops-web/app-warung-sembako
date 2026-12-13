@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react';
 import { AlertCircle, AlertTriangle, ClipboardList, X } from 'lucide-react';
 import { ApplicationLayout } from '../../components/layout/ApplicationLayout';
-import { NAVIGATION_ITEMS, type NavigationKey, type UserRole } from '../../components/layout/navigationItems';
+import { NAVIGATION_ITEMS, type NavigationKey } from '../../components/layout/navigationItems';
 import { Button } from '../../components/ui/Button';
 import { SelectField } from '../../components/ui/SelectField';
-import { CATEGORIES_DUMMY_PAYLOAD } from '../categories/categoriesDummyData';
-import { formatStockQuantity } from '../products/productDummyData';
-import { formatRestockDeficit, getRestockDummyItems, type RestockListItem } from './restockDummyData';
+import type { UserRole } from '../../types/auth';
+import type { RestockListItem } from '../../types/restock';
+import { CATEGORIES_DUMMY_PAYLOAD } from '../../data/mock/categories';
+import { formatRestockDeficit, getRestockDummyItems } from '../../data/mock/restock';
+import { formatStockQuantity } from '../../utils/stock';
 
 export type RestockListUiState = 'ready' | 'loading' | 'error';
 

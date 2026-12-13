@@ -1,23 +1,23 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Eye, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { ApplicationLayout } from '../../components/layout/ApplicationLayout';
-import { NAVIGATION_ITEMS, type NavigationKey, type UserRole } from '../../components/layout/navigationItems';
+import { NAVIGATION_ITEMS, type NavigationKey } from '../../components/layout/navigationItems';
 import { Button } from '../../components/ui/Button';
 import { SelectField } from '../../components/ui/SelectField';
 import { TextField } from '../../components/ui/TextField';
-import { CATEGORIES_DUMMY_PAYLOAD } from '../categories/categoriesDummyData';
-import { ProductDeleteModal } from './ProductDeleteModal';
-import { ProductDetailView } from './ProductDetailView';
+import type { UserRole } from '../../types/auth';
+import type { ProductItem, StockStatus } from '../../types/product';
+import { CATEGORIES_DUMMY_PAYLOAD } from '../../data/mock/categories';
+import { PRODUCTS_DUMMY_PAYLOAD } from '../../data/mock/products';
+import { formatRupiah } from '../../utils/format';
 import {
   computeStockStatus,
-  formatRupiah,
   formatStockQuantity,
   getStockBadgeInfo,
-  PRODUCTS_DUMMY_PAYLOAD,
   STOCK_STATUS_LABELS,
-  type ProductItem,
-  type StockStatus,
-} from './productDummyData';
+} from '../../utils/stock';
+import { ProductDeleteModal } from './ProductDeleteModal';
+import { ProductDetailView } from './ProductDetailView';
 import { ProductFormView, type ProductFormSubmitValues } from './ProductFormView';
 
 export type ProductPageViewMode = 'list' | 'detail' | 'add' | 'edit';

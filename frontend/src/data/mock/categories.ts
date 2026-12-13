@@ -1,9 +1,4 @@
-// Item kategori produk yang selaras dengan kontrak data backend.
-export interface CategoryItem {
-  id: string;
-  name: string;
-  createdAt: string;
-}
+import type { CategoryItem } from '../../types/category';
 
 // Bentuk struktur respons awal GET /api/categories untuk memudahkan adaptasi integrasi.
 export interface CategoriesSimulationPayload {

@@ -1,6 +1,8 @@
 import { ArrowLeft, Pencil, Trash2 } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
-import { formatRupiah, formatStockQuantity, getStockBadgeInfo, type ProductItem } from './productDummyData';
+import type { ProductItem } from '../../types/product';
+import { formatRupiah } from '../../utils/format';
+import { formatStockQuantity, getStockBadgeInfo } from '../../utils/stock';
 
 export interface ProductDetailViewProps {
   product: ProductItem;

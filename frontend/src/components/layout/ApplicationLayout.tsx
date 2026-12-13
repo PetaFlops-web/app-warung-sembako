@@ -4,7 +4,8 @@ import { Menu } from 'lucide-react';
 import { useSimulatedAuth } from '../../contexts/SimulatedAuthContext';
 import { DesktopSidebar } from './DesktopSidebar';
 import { MobileNavigationDrawer } from './MobileNavigationDrawer';
-import type { NavigationKey, UserRole } from './navigationItems';
+import type { NavigationKey } from './navigationItems';
+import type { UserRole } from '../../types/auth';
 
 // Props untuk shell utama ApplicationLayout.
 export interface ApplicationLayoutProps {

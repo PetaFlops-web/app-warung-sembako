@@ -13,8 +13,8 @@ import { Button } from '../ui/Button';
 import {
   NAVIGATION_ITEMS,
   type NavigationKey,
-  type UserRole,
 } from './navigationItems';
+import type { UserRole } from '../../types/auth';
 
 const NAV_ICONS: Record<NavigationKey, LucideIcon> = {
   dashboard: LayoutDashboard,

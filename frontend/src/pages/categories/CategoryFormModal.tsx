@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent } from 'react';
 import { Button } from '../../components/ui/Button';
 import { TextField } from '../../components/ui/TextField';
-import type { CategoryItem } from './categoriesDummyData';
+import type { CategoryItem } from '../../types/category';
 
 // Mode operasi dialog form kategori untuk tambah atau ubah data.
 export type CategoryFormMode = 'add' | 'edit';

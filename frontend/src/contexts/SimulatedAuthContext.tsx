@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
-import type { UserRole } from '../components/layout/navigationItems';
+import type { UserRole } from '../types/auth';
 
 export interface SimulatedSession {
   name: string;

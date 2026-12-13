@@ -1,21 +1,22 @@
 import { useMemo, useState } from 'react';
 import { ArrowLeftRight, SlidersHorizontal, X } from 'lucide-react';
 import { ApplicationLayout } from '../../components/layout/ApplicationLayout';
-import { NAVIGATION_ITEMS, type NavigationKey, type UserRole } from '../../components/layout/navigationItems';
+import { NAVIGATION_ITEMS, type NavigationKey } from '../../components/layout/navigationItems';
 import { Button } from '../../components/ui/Button';
 import { SelectField } from '../../components/ui/SelectField';
 import { TextField } from '../../components/ui/TextField';
-import { computeStockStatus, formatStockQuantity, type ProductItem } from '../products/productDummyData';
-import { StockAdjustmentModal } from './StockAdjustmentModal';
-import { StockMovementModal } from './StockMovementModal';
+import type { UserRole } from '../../types/auth';
+import type { ProductItem } from '../../types/product';
+import type { StockMovementRecord, StockMovementType } from '../../types/stock';
 import {
   getInitialFisikProducts,
   MOVEMENT_CONTRACT_MAP,
   MOVEMENT_TYPE_LABELS,
   STOCK_MOVEMENTS_DUMMY_DATA,
-  type StockMovementRecord,
-  type StockMovementType,
-} from './stockDummyData';
+} from '../../data/mock/stock';
+import { computeStockStatus, formatStockQuantity } from '../../utils/stock';
+import { StockAdjustmentModal } from './StockAdjustmentModal';
+import { StockMovementModal } from './StockMovementModal';
 
 export type StockMovementUiState = 'ready' | 'loading' | 'error';
 

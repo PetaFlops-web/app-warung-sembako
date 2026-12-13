@@ -1,7 +1,7 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
-import type { ProductItem } from './productDummyData';
+import type { ProductItem } from '../../types/product';
 
 export interface ProductDeleteModalProps {
   isOpen: boolean;

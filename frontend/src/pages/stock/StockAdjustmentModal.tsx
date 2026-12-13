@@ -3,7 +3,8 @@ import { SlidersHorizontal } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { SelectField } from '../../components/ui/SelectField';
 import { TextField } from '../../components/ui/TextField';
-import { formatStockQuantity, hasAtMostThreeDecimals, type ProductItem } from '../products/productDummyData';
+import type { ProductItem } from '../../types/product';
+import { formatStockQuantity, hasAtMostThreeDecimals } from '../../utils/stock';
 
 export interface StockAdjustmentModalProps {
   isOpen: boolean;

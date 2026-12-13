@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { ArrowDownToLine, ArrowUpFromLine, CircleX, ClipboardPen, Package, SlidersHorizontal, TriangleAlert } from "lucide-react";
-import type { UserRole } from "../../components/layout/navigationItems";
+import type { UserRole } from "../../types/auth";
 import { Button } from "../../components/ui/Button";
-import { DASHBOARD_DUMMY_DATA, type RestockStatus } from "./dashboardDummyData";
+import { DASHBOARD_DUMMY_DATA, type RestockStatus } from "../../data/mock/dashboard";
 
 // Props untuk halaman Dashboard OWNER dan KEEPER.
 export interface DashboardPageProps {
