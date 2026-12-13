@@ -1,11 +1,11 @@
 import { ArrowLeft } from 'lucide-react';
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
-import { Button } from '../../../components/ui/Button';
-import { SelectField } from '../../../components/ui/SelectField';
-import { TextField } from '../../../components/ui/TextField';
-import type { CategoryItem } from '../../../types/category';
-import type { InventoryType, ProductItem } from '../../../types/product';
-import { hasAtMostThreeDecimals } from '../../../utils/stock';
+import { Button } from '../../components/ui/Button';
+import { SelectField } from '../../components/ui/SelectField';
+import { TextField } from '../../components/ui/TextField';
+import type { CategoryItem } from '../../types/category';
+import type { InventoryType, ProductItem } from '../../types/product';
+import { hasAtMostThreeDecimals } from '../../utils/stock';
 
 export type ProductFormMode = 'add' | 'edit';
 

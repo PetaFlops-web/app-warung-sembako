@@ -1,7 +1,7 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { AlertTriangle, Trash2 } from 'lucide-react';
-import { Button } from '../../../components/ui/Button';
-import type { CategoryItem } from '../../../types/category';
+import { Button } from '../../components/ui/Button';
+import type { CategoryItem } from '../../types/category';
 
 export interface CategoryDeleteModalProps {
   isOpen: boolean;

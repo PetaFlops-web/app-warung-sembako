@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { ArrowDownToLine, ArrowUpFromLine } from 'lucide-react';
-import { Button } from '../../../components/ui/Button';
-import { SelectField } from '../../../components/ui/SelectField';
-import { TextField } from '../../../components/ui/TextField';
-import type { ProductItem } from '../../../types/product';
-import { formatStockQuantity, hasAtMostThreeDecimals } from '../../../utils/stock';
+import { Button } from '../../components/ui/Button';
+import { SelectField } from '../../components/ui/SelectField';
+import { TextField } from '../../components/ui/TextField';
+import type { ProductItem } from '../../types/product';
+import { formatStockQuantity, hasAtMostThreeDecimals } from '../../utils/stock';
 
 export interface StockMovementModalProps {
   isOpen: boolean;
