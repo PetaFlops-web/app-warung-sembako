@@ -16,9 +16,9 @@ import {
   getStockBadgeInfo,
   STOCK_STATUS_LABELS,
 } from '../../utils/stock';
-import { ProductDeleteModal } from './ProductDeleteModal';
-import { ProductDetailView } from './ProductDetailView';
-import { ProductFormView, type ProductFormSubmitValues } from './ProductFormView';
+import { ProductDeleteModal } from './components/ProductDeleteModal';
+import { ProductDetailView } from './components/ProductDetailView';
+import { ProductFormView, type ProductFormSubmitValues } from './components/ProductFormView';
 
 export type ProductPageViewMode = 'list' | 'detail' | 'add' | 'edit';
 export type ProductListUiState = 'ready' | 'loading' | 'error';

@@ -6,8 +6,8 @@ import { Button } from '../../components/ui/Button';
 import type { UserRole } from '../../types/auth';
 import type { CategoryItem } from '../../types/category';
 import { CATEGORIES_DUMMY_PAYLOAD } from '../../data/mock/categories';
-import { CategoryDeleteModal } from './CategoryDeleteModal';
-import { CategoryFormModal, type CategoryFormMode } from './CategoryFormModal';
+import { CategoryDeleteModal } from './components/CategoryDeleteModal';
+import { CategoryFormModal, type CategoryFormMode } from './components/CategoryFormModal';
 
 // Props untuk halaman Data Master Kategori yang menerima peran dan nama pengguna.
 export interface CategoryPageProps {

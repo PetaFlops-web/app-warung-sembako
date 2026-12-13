@@ -15,8 +15,8 @@ import {
   STOCK_MOVEMENTS_DUMMY_DATA,
 } from '../../data/mock/stock';
 import { computeStockStatus, formatStockQuantity } from '../../utils/stock';
-import { StockAdjustmentModal } from './StockAdjustmentModal';
-import { StockMovementModal } from './StockMovementModal';
+import { StockAdjustmentModal } from './components/StockAdjustmentModal';
+import { StockMovementModal } from './components/StockMovementModal';
 
 export type StockMovementUiState = 'ready' | 'loading' | 'error';
 
