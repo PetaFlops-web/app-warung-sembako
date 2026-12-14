@@ -1,5 +1,5 @@
 import type { registerUserInput, loginUserInput } from '../schemas/user.schema.ts';
-import { ConflictError, AuthenticationError, NotFoundError } from '../expectation/index.ts';
+import { ConflictError, AuthenticationError, ForbiddenError, NotFoundError } from '../expectation/index.ts';
 import type { UserRegisterResponse, UserLoginResponse, TokenPairResponse, UserProfileResponse } from '../types/auth.type.ts';
 import { createSession, rotateRefreshToken, revokeRefreshToken } from './refresh-token.service.ts';
 import { userRepository } from '../repositories/user.repository.ts';
@@ -48,6 +48,10 @@ export async function loginUser(input: loginUserInput): Promise<UserLoginRespons
     throw new AuthenticationError('Kata sandi salah');
   }
 
+  if (!user.isActive) {
+    throw new ForbiddenError('Akun Anda telah dinonaktifkan oleh Pemilik Warung.');
+  }
+
   const session = await createSession({ id: user.id, role: user.role });
 
   return {
@@ -77,6 +81,7 @@ export async function getCurrentUser(userId: number): Promise<UserProfileRespons
     nama_pengguna: user.name,
     email: user.email,
     peran: user.role,
+    aktif: user.isActive,
   };
 }
 

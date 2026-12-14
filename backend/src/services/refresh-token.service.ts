@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import { prisma } from '../config/prisma.ts';
-import { AuthenticationError } from '../expectation/index.ts';
+import { AuthenticationError, ForbiddenError } from '../expectation/index.ts';
 import TokenManager, { REFRESH_TOKEN_TYPE } from '../utils/token-manager.ts';
 import type { JwtPayload, TokenPairResponse, RefreshTokenOwner } from '../types/auth.type.ts';
 
@@ -84,6 +84,10 @@ export async function rotateRefreshToken(rawToken: string): Promise<TokenPairRes
 
   if (!user || user.id !== stored.userId) {
     throw new AuthenticationError(INVALID_REFRESH_TOKEN_MESSAGE);
+  }
+
+  if (!user.isActive) {
+    throw new ForbiddenError('Akun Anda telah dinonaktifkan oleh Pemilik Warung.');
   }
 
   const tokens = generateTokenPair({ id: user.id, role: user.role });

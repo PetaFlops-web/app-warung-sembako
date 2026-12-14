@@ -4,6 +4,7 @@ import helmet from 'helmet'
 import cookieParser from 'cookie-parser'
 import path from 'node:path'
 import { authRouter } from './routes/auth.route.js'
+import { userRouter } from './routes/user.route.ts'
 import { categoryRouter } from './routes/category.route.js'
 import { productRouter } from './routes/product.route.js'
 import { stockRouter } from './routes/stock.route.ts'
@@ -23,6 +24,7 @@ app.use(cookieParser())
 app.use('/uploads', express.static(path.resolve(process.cwd(), 'src/uploads')))
 
 app.use('/api', authRouter)
+app.use('/api', userRouter)
 app.use('/api', categoryRouter)
 app.use('/api', productRouter)
 app.use('/api', stockRouter)

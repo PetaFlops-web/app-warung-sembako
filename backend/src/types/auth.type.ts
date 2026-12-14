@@ -30,6 +30,7 @@ export interface UserProfileResponse {
   nama_pengguna: string;
   email: string;
   peran: string;
+  aktif: boolean;
 }
 
 
