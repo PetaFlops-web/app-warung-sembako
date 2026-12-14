@@ -6,6 +6,8 @@ export interface RestockProductRow {
   id: string;
   name: string;
   unit: string;
+  supplier: string | null;
+  purchasePrice: number;
   stock: unknown;
   minStock: unknown;
   category: {
@@ -103,6 +105,8 @@ export interface RestockListItem {
     nama: string;
   };
   satuan: string;
+  pemasok: string | null;
+  harga_beli: number;
   jumlah_stok: number;
   stok_minimum: number;
   selisih_ke_stok_minimum: number;

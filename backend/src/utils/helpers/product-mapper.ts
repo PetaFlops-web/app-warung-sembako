@@ -34,6 +34,8 @@ export function toProductResponse(row: ProductRow): ProductResponse {
     nama: row.name,
     kategori: { id: row.category.id, nama: row.category.name },
     satuan: row.unit,
+    pemasok: row.supplier ?? null,
+    harga_beli: row.purchasePrice,
     harga_jual: row.price,
     jumlah_stok: stock,
     stok_minimum: minStock,

@@ -25,10 +25,19 @@ const SATUAN = z
   .min(1, 'Satuan wajib dikirim')
   .max(20, 'Satuan maksimal 20 karakter');
 
-const HARGA_JUAL = z
-  .number('Harga jual harus berupa angka')
-  .int('Harga jual harus bilangan bulat')
-  .min(0, 'Harga jual tidak boleh negatif');
+const PEMASOK = z
+  .string('Pemasok harus berupa teks')
+  .trim()
+  .max(100, 'Pemasok maksimal 100 karakter');
+
+const nonNegativeInt = (label: string) =>
+  z
+    .number(`${label} harus berupa angka`)
+    .int(`${label} harus bilangan bulat`)
+    .min(0, `${label} tidak boleh negatif`);
+
+const HARGA_BELI = nonNegativeInt('Harga beli');
+const HARGA_JUAL = nonNegativeInt('Harga jual');
 
 const KUANTITAS = z
   .number('Kuantitas harus berupa angka')
@@ -40,6 +49,8 @@ export const createProductSchema = z.object({
     nama: NAMA_PRODUK,
     id_kategori: z.uuid('id_kategori harus UUID yang valid'),
     satuan: SATUAN,
+    pemasok: PEMASOK.nullable().optional(),
+    harga_beli: coerceNumber(HARGA_BELI),
     harga_jual: coerceNumber(HARGA_JUAL),
     stok_minimum: coerceNumber(KUANTITAS),
     gambar: z.unknown().optional(),
@@ -55,6 +66,8 @@ export const updateProductSchema = z.object({
       nama: NAMA_PRODUK.optional(),
       id_kategori: z.uuid('id_kategori harus UUID yang valid').optional(),
       satuan: SATUAN.optional(),
+      pemasok: PEMASOK.nullable().optional(),
+      harga_beli: coerceNumber(HARGA_BELI.optional()).optional(),
       harga_jual: coerceNumber(HARGA_JUAL.optional()).optional(),
       stok_minimum: coerceNumber(KUANTITAS.optional()).optional(),
       jenis_persediaan: z.enum(['fisik', 'non-fisik'], 'jenis_persediaan harus fisik atau non-fisik').optional(),

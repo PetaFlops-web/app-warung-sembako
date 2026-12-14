@@ -40,20 +40,23 @@ function buildRiskItem(
 ): ProductStockRiskItem {
   const stock = toNumber(row.stock);
   const minStock = toNumber(row.minStock);
-  const statusStok = getStockStatus(stock, minStock, row.inventoryType);
-  const jenisPersediaan = toApiInventoryType(row.inventoryType);
+  const base = {
+    id_produk: row.id,
+    nama: row.name,
+    kategori: { id: row.category.id, nama: row.category.name },
+    satuan: row.unit,
+    pemasok: row.supplier ?? null,
+    harga_beli: row.purchasePrice,
+    harga_jual: row.price,
+    jumlah_stok: stock,
+    stok_minimum: minStock,
+    status_stok: getStockStatus(stock, minStock, row.inventoryType),
+    jenis_persediaan: toApiInventoryType(row.inventoryType),
+  };
 
   if (!prediction) {
     return {
-      id_produk: row.id,
-      nama: row.name,
-      kategori: { id: row.category.id, nama: row.category.name },
-      satuan: row.unit,
-      harga_jual: row.price,
-      jumlah_stok: stock,
-      stok_minimum: minStock,
-      status_stok: statusStok,
-      jenis_persediaan: jenisPersediaan,
+      ...base,
       cluster_id: null,
       risk_category: 'Belum Dikonfigurasi',
       recommendation:
@@ -65,15 +68,7 @@ function buildRiskItem(
   }
 
   return {
-    id_produk: row.id,
-    nama: row.name,
-    kategori: { id: row.category.id, nama: row.category.name },
-    satuan: row.unit,
-    harga_jual: row.price,
-    jumlah_stok: stock,
-    stok_minimum: minStock,
-    status_stok: statusStok,
-    jenis_persediaan: jenisPersediaan,
+    ...base,
     cluster_id: prediction.cluster_id,
     risk_category: prediction.risk_category,
     recommendation: prediction.recommendation,
