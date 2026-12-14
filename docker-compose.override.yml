@@ -1,0 +1,16 @@
+# Development — dipakai otomatis oleh `docker compose up`
+services:
+  backend:
+    build:
+      target: dev
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+      - /app/src/generated
+      - uploads:/app/src/uploads
+
+  nginx:
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.dev.conf:/etc/nginx/conf.d/default.conf:ro
