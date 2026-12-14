@@ -5,6 +5,7 @@ import type { Direction, ListProductQuery, ProductWhere } from '../../types/prod
 export const SORT_FIELDS = {
   nama: 'name',
   jumlah_stok: 'stock',
+  harga_beli: 'purchasePrice',
   harga_jual: 'price',
   diperbarui_pada: 'updatedAt',
 } as const;
@@ -24,19 +25,7 @@ export function parseSort(raw?: string): { key: SortKey; direction: Direction } 
 }
 
 export function orderByFor(key: SortKey, direction: Direction): Prisma.ProductOrderByWithRelationInput {
-  if (key === 'nama') {
-    return { name: direction };
-  }
-
-  if (key === 'jumlah_stok') {
-    return { stock: direction };
-  }
-
-  if (key === 'harga_jual') {
-    return { price: direction };
-  }
-
-  return { updatedAt: direction };
+  return { [SORT_FIELDS[key]]: direction };
 }
 
 export function buildWhere(query: ListProductQuery, aktif: string): ProductWhere {
