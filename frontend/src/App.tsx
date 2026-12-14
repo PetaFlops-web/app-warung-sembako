@@ -1,9 +1,11 @@
+import { useEffect } from 'react';
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import { Loader2 } from 'lucide-react';
 import { ApplicationLayout } from './components/layout/ApplicationLayout';
 import type { NavigationKey } from './components/layout/navigationItems';
 import type { UserRole } from './types/auth';
 import { Button } from './components/ui/Button';
-import { useSimulatedAuth } from './contexts/SimulatedAuthContext';
+import { useAuthStore } from './stores/auth.store';
 import { LoginPage } from './pages/auth/LoginPage';
 import { CategoryPage } from './pages/categories/CategoryPage';
 import { DashboardPage } from './pages/dashboard/DashboardPage';
@@ -94,8 +96,18 @@ function NotFoundPage({ isAuthenticated }: { isAuthenticated: boolean }) {
 
 function App() {
   const navigate = useNavigate();
-  const { session, isAuthenticated } = useSimulatedAuth();
+  const user = useAuthStore((state) => state.user);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const isLoading = useAuthStore((state) => state.isLoading);
+  const initialize = useAuthStore((state) => state.initialize);
   const devPreview = getDevPreviewConfig();
+
+  // Memulihkan sesi autentikasi hanya pada mode aplikasi normal, bukan saat DEV preview aktif.
+  useEffect(() => {
+    if (!devPreview) {
+      void initialize();
+    }
+  }, [devPreview, initialize]);
 
   if (devPreview) {
     switch (devPreview.page) {
@@ -150,6 +162,22 @@ function App() {
     }
   }
 
+  // Menunggu proses pemulihan sesi selesai sebelum menentukan redirect rute.
+  if (isLoading) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-background px-4 py-8 text-text-primary">
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-center gap-3 rounded-dialog border border-border bg-surface px-5 py-4 text-body text-text-secondary"
+        >
+          <Loader2 className="h-5 w-5 animate-spin text-primary" aria-hidden="true" />
+          <span>Memeriksa sesi masuk...</span>
+        </div>
+      </main>
+    );
+  }
+
   const handleRouteNav = (key: NavigationKey) => {
     navigate(NAVIGATION_ROUTE_MAP[key]);
   };
@@ -167,15 +195,15 @@ function App() {
       <Route
         path="/dashboard"
         element={
-          session ? (
+          isAuthenticated && user ? (
             <ApplicationLayout
               pageTitle="Dashboard"
-              userName={session.name}
-              userRole={session.role}
+              userName={user.name}
+              userRole={user.role}
               activeNavKey="dashboard"
               onNavSelect={handleRouteNav}
             >
-              <DashboardPage userRole={session.role} userName={session.name} />
+              <DashboardPage userRole={user.role} userName={user.name} />
             </ApplicationLayout>
           ) : (
             <Navigate to="/login" replace />
@@ -185,8 +213,8 @@ function App() {
       <Route
         path="/categories"
         element={
-          session ? (
-            <CategoryPage userRole={session.role} userName={session.name} onNavSelect={handleRouteNav} />
+          isAuthenticated && user ? (
+            <CategoryPage userRole={user.role} userName={user.name} onNavSelect={handleRouteNav} />
           ) : (
             <Navigate to="/login" replace />
           )
@@ -195,8 +223,8 @@ function App() {
       <Route
         path="/products"
         element={
-          session ? (
-            <ProductPage userRole={session.role} userName={session.name} onNavSelect={handleRouteNav} />
+          isAuthenticated && user ? (
+            <ProductPage userRole={user.role} userName={user.name} onNavSelect={handleRouteNav} />
           ) : (
             <Navigate to="/login" replace />
           )
@@ -205,8 +233,8 @@ function App() {
       <Route
         path="/stock"
         element={
-          session ? (
-            <StockMovementPage userRole={session.role} userName={session.name} onNavSelect={handleRouteNav} />
+          isAuthenticated && user ? (
+            <StockMovementPage userRole={user.role} userName={user.name} onNavSelect={handleRouteNav} />
           ) : (
             <Navigate to="/login" replace />
           )
@@ -215,8 +243,8 @@ function App() {
       <Route
         path="/restock"
         element={
-          session ? (
-            <RestockListPage userRole={session.role} userName={session.name} onNavSelect={handleRouteNav} />
+          isAuthenticated && user ? (
+            <RestockListPage userRole={user.role} userName={user.name} onNavSelect={handleRouteNav} />
           ) : (
             <Navigate to="/login" replace />
           )

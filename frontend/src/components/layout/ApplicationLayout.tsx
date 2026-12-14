@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Menu } from 'lucide-react';
-import { useSimulatedAuth } from '../../contexts/SimulatedAuthContext';
+import { useAuthStore } from '../../stores/auth.store';
 import { DesktopSidebar } from './DesktopSidebar';
 import { MobileNavigationDrawer } from './MobileNavigationDrawer';
 import type { NavigationKey } from './navigationItems';
@@ -30,12 +30,22 @@ export function ApplicationLayout({
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
   const hamburgerButtonRef = useRef<HTMLButtonElement | null>(null);
   const navigate = useNavigate();
-  const { logout } = useSimulatedAuth();
+  const logout = useAuthStore((state) => state.logout);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
-  // Mengakhiri sesi simulasi dan mengarahkan pengguna ke halaman login.
-  const handleLogout = () => {
-    logout();
-    navigate('/login', { replace: true });
+  // Mengakhiri sesi melalui backend logout dan membersihkan state lokal sebelum ke halaman login.
+  const handleLogout = async () => {
+    if (isLoggingOut) {
+      return;
+    }
+
+    setIsLoggingOut(true);
+    try {
+      await logout();
+    } finally {
+      setIsLoggingOut(false);
+      navigate('/login', { replace: true });
+    }
   };
 
   // Membuka drawer navigasi pada tampilan mobile.
