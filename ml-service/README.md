@@ -1,0 +1,10 @@
+Warung Sembako Mbak Hesti masih memantau persediaan secara manual, yaitu dengan memeriksa barang satu per satu di rak atau tempat penyimpanan, lalu mencatat barang yang menipis atau habis pada daftar belanja manual. Karena jenis barang yang dijual cukup banyak, proses ini memakan waktu dan berisiko membuat barang yang perlu dibeli ulang terlewat. Selain itu, informasi stok belum tersimpan secara terstruktur, sehingga pemilik dan anggota keluarga yang membantu menjaga warung tidak dapat memeriksa persediaan melalui satu sistem yang sama.
+
+Permasalahan yang Diselesaikan oleh Model
+
+Model yang dikembangkan pada bagian AI Engineering bertujuan mendukung pengelolaan stok dengan dua komponen:
+
+1. Model Clustering Profil Persediaan. Pemilik warung kesulitan memahami karakteristik persediaan dari banyak produk sekaligus, misalnya produk mana yang stoknya cenderung aman, sering mendekati batas minimum, atau sering habis. Model unsupervised learning ini mengelompokkan produk berdasarkan karakteristik data persediaan (jumlah stok, batas minimum, rasio stok terhadap batas minimum, dan kategori produk) sehingga pemilik mendapat gambaran kelompok produk yang perlu mendapat perhatian lebih. Hasil clustering berfungsi sebagai informasi pendukung, bukan prediksi pasti kehabisan stok, dan tidak menggantikan status stok maupun daftar restock berbasis aturan.
+2. AI Assistant berbasis Gemini API. Pemilik dan penjaga warung membutuhkan cara yang cepat untuk mengetahui kondisi stok tanpa membuka banyak halaman atau memeriksa rak secara langsung. AI Assistant memungkinkan pengguna bertanya dengan bahasa sehari-hari, misalnya "stok gula tinggal berapa?" atau "barang apa saja yang harus direstock?", lalu mengubah pertanyaan tersebut menjadi intent dan parameter terstruktur. Seluruh jawaban faktual diambil dari database melalui backend (bukan dikarang oleh model), sehingga informasi yang disampaikan tetap sesuai dengan data stok aktual.
+
+Dengan solusi ini, diharapkan proses pemeriksaan persediaan menjadi lebih cepat, informasi stok lebih mudah diakses oleh semua pengguna, dan risiko barang terlewat saat menyusun daftar restock dapat berkurang.
