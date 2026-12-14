@@ -12,6 +12,21 @@ function requireTokenAge(value: string | undefined, name: string): TokenAge {
   return value as TokenAge;
 }
 
+export type LlmProvider = 'gemini' | 'openai' | 'groq';
+
+function parseProvider(value: string | undefined): LlmProvider | undefined {
+  const normalized = value?.trim().toLowerCase();
+  if (normalized === 'gemini' || normalized === 'openai' || normalized === 'groq') {
+    return normalized;
+  }
+  return undefined;
+}
+
+function parsePositiveNumber(value: string | undefined, fallback: number): number {
+  const num = Number(value);
+  return Number.isFinite(num) && num > 0 ? num : fallback;
+}
+
 type Config = {
   server: {
     host: string;
@@ -28,10 +43,23 @@ type Config = {
     apiKey: string | undefined;
     timeoutMs: number;
   };
+  llm: {
+    provider: LlmProvider;
+    fallbackProvider: LlmProvider | undefined;
+    geminiApiKey: string | undefined;
+    geminiModel: string;
+    openaiApiKey: string | undefined;
+    openaiModel: string;
+    openaiBaseUrl: string;
+    groqApiKey: string | undefined;
+    groqModel: string;
+    timeoutMs: number;
+    historyLimit: number;
+    rateLimitPerMinute: number;
+  };
 };
 
 const rawMlUrl = process.env['ML_SERVICE_URL']?.trim() || 'http://localhost:8000';
-const rawMlTimeout = Number(process.env['ML_TIMEOUT_MS']);
 
 const config: Config = {
   server: {
@@ -47,7 +75,21 @@ const config: Config = {
   mlService: {
     url: rawMlUrl.replace(/\/+$/, ''),
     apiKey: process.env['ML_API_KEY']?.trim() || undefined,
-    timeoutMs: Number.isFinite(rawMlTimeout) && rawMlTimeout > 0 ? rawMlTimeout : 5000,
+    timeoutMs: parsePositiveNumber(process.env['ML_TIMEOUT_MS'], 5000),
+  },
+  llm: {
+    provider: parseProvider(process.env['LLM_PROVIDER']) ?? 'gemini',
+    fallbackProvider: parseProvider(process.env['LLM_FALLBACK_PROVIDER']),
+    geminiApiKey: process.env['GEMINI_API_KEY']?.trim() || undefined,
+    geminiModel: process.env['GEMINI_MODEL']?.trim() || 'gemini-2.5-flash',
+    openaiApiKey: process.env['OPENAI_API_KEY']?.trim() || undefined,
+    openaiModel: process.env['OPENAI_MODEL']?.trim() || 'gpt-4o-mini',
+    openaiBaseUrl: (process.env['OPENAI_BASE_URL']?.trim() || 'https://api.openai.com/v1').replace(/\/+$/, ''),
+    groqApiKey: process.env['GROQ_API_KEY']?.trim() || undefined,
+    groqModel: process.env['GROQ_MODEL']?.trim() || 'llama-3.3-70b-versatile',
+    timeoutMs: parsePositiveNumber(process.env['LLM_TIMEOUT_MS'], 20000),
+    historyLimit: parsePositiveNumber(process.env['AI_HISTORY_LIMIT'], 10),
+    rateLimitPerMinute: parsePositiveNumber(process.env['AI_RATE_LIMIT_PER_MIN'], 20),
   },
 };
 
