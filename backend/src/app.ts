@@ -14,14 +14,26 @@ import { errorHandler } from './middlewares/error.middleware.ts'
 
 const app = express()
 
+// IP asli klien untuk rate-limit.
+app.set('trust proxy', 1)
+
+// Origin yang diizinkan (pisah koma di FRONTEND_URL untuk dev+prod); kosong = tolak lintas-origin.
+const allowedOrigins = (process.env['FRONTEND_URL'] ?? '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean)
+
 app.use(helmet())
 app.use(cors({
-  origin: process.env['FRONTEND_URL'],
-  credentials: true,
+  origin: allowedOrigins.length > 0 ? allowedOrigins : false,
 }))
 app.use(express.json())
 app.use(cookieParser())
 app.use('/uploads', express.static(path.resolve(process.cwd(), 'src/uploads')))
+
+app.get('/api/health', (_req, res) => {
+  res.json({ status: 'ok' })
+})
 
 app.use('/api', authRouter)
 app.use('/api', userRouter)

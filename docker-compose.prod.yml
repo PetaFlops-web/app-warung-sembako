@@ -1,0 +1,36 @@
+# Production — jalankan: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# (file override dev TIDAK ikut karena -f dipakai eksplisit)
+services:
+  backend:
+    build:
+      target: prod
+    restart: always
+
+  nginx:
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - certs:/etc/letsencrypt:ro
+      - certbot_www:/var/www/certbot:ro
+
+  # Bootstrap sertifikat pertama kali. nginx.conf butuh cert agar blok 443 bisa start,
+  # jadi terbitkan lewat webroot saat nginx masih hidup HANYA di port 80:
+  #   1) Komentari sementara blok `server { listen 443 ssl; ... }` di nginx/nginx.conf
+  #   2) docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build        # nginx :80
+  #   3) docker compose -f docker-compose.yml -f docker-compose.prod.yml run --rm certbot \
+  #        certonly --webroot -w /var/www/certbot -d DOMAIN --email EMAIL --agree-tos --no-eff-email
+  #   4) Aktifkan lagi blok 443, lalu: ... up -d --force-recreate nginx
+  # Perpanjang (per 90 hari): ... run --rm certbot renew  &&  ... exec nginx nginx -s reload
+  certbot:
+    image: certbot/certbot
+    volumes:
+      - certs:/etc/letsencrypt
+      - certbot_www:/var/www/certbot
+    profiles: ["certbot"]
+
+volumes:
+  certs:
+  certbot_www:
