@@ -9,7 +9,7 @@ export interface CategoryDeleteModalProps {
   errorMessage?: string | null;
   isDeleting?: boolean;
   onClose: () => void;
-  onConfirm: (category: CategoryItem) => void;
+  onConfirm: (category: CategoryItem) => Promise<void> | void;
 }
 
 const FOCUSABLE_SELECTOR =
@@ -160,7 +160,11 @@ export function CategoryDeleteModal({
             variant="danger"
             isLoading={isDeleting}
             loadingText="Menghapus..."
-            onClick={() => onConfirm(category)}
+            onClick={() => {
+              if (!isDeleting) {
+                onConfirm(category);
+              }
+            }}
             className="w-full md:w-auto"
           >
             <span className="inline-flex items-center gap-2">

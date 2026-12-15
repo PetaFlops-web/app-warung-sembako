@@ -12,8 +12,11 @@ export interface CategoryFormModalProps {
   mode: CategoryFormMode;
   initialCategory?: CategoryItem | null;
   existingCategories: readonly CategoryItem[];
+  isSubmitting?: boolean;
+  serverError?: string | null;
+  onClearServerError?: () => void;
   onClose: () => void;
-  onSubmit: (nama: string) => void;
+  onSubmit: (nama: string) => Promise<void> | void;
 }
 
 // Batas maksimal panjang nama kategori sesuai kontrak API.
@@ -28,8 +31,11 @@ interface CategoryFormContentProps {
   mode: CategoryFormMode;
   initialCategory: CategoryItem | null;
   existingCategories: readonly CategoryItem[];
+  isSubmitting: boolean;
+  serverError: string | null;
+  onClearServerError?: () => void;
   onClose: () => void;
-  onSubmit: (nama: string) => void;
+  onSubmit: (nama: string) => Promise<void> | void;
 }
 
 // Konten form tambah/edit kategori yang di-mount ulang setiap kali modal dibuka.
@@ -37,6 +43,9 @@ function CategoryFormContent({
   mode,
   initialCategory,
   existingCategories,
+  isSubmitting,
+  serverError,
+  onClearServerError,
   onClose,
   onSubmit,
 }: CategoryFormContentProps) {
@@ -52,11 +61,19 @@ function CategoryFormContent({
     if (errorMessage) {
       setErrorMessage(undefined);
     }
+
+    if (serverError) {
+      onClearServerError?.();
+    }
   };
 
-  // Memvalidasi nama kategori sebelum mengirim perubahan ke state halaman.
+  // Memvalidasi nama kategori sebelum mengirim perubahan ke API.
   const handleFormSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    if (isSubmitting) {
+      return;
+    }
 
     const trimmedName = nameInput.trim();
 
@@ -104,16 +121,23 @@ function CategoryFormContent({
         onChange={handleNameChange}
         placeholder="Contoh: Minuman"
         helperText="Wajib diisi. Maksimal 60 karakter."
-        error={errorMessage}
+        error={errorMessage ?? serverError ?? undefined}
+        disabled={isSubmitting}
         required
         autoComplete="off"
       />
 
       <div className="flex flex-col gap-3 md:flex-row md:justify-end">
-        <Button type="button" variant="secondary" onClick={onClose} className="w-full md:w-auto">
+        <Button type="button" variant="secondary" disabled={isSubmitting} onClick={onClose} className="w-full md:w-auto">
           Batal
         </Button>
-        <Button type="submit" variant="primary" className="w-full md:w-auto">
+        <Button
+          type="submit"
+          variant="primary"
+          isLoading={isSubmitting}
+          loadingText="Menyimpan..."
+          className="w-full md:w-auto"
+        >
           {submitLabel}
         </Button>
       </div>
@@ -127,6 +151,9 @@ export function CategoryFormModal({
   mode,
   initialCategory = null,
   existingCategories,
+  isSubmitting = false,
+  serverError = null,
+  onClearServerError,
   onClose,
   onSubmit,
 }: CategoryFormModalProps) {
@@ -169,9 +196,9 @@ export function CategoryFormModal({
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
-    // Menutup modal ketika pengguna menekan tombol Escape.
+    // Menutup modal ketika pengguna menekan tombol Escape saat tidak sedang menyimpan.
     const handleDocumentKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && !isSubmitting) {
         event.preventDefault();
         onClose();
       }
@@ -183,7 +210,7 @@ export function CategoryFormModal({
       document.body.style.overflow = previousOverflow;
       document.removeEventListener('keydown', handleDocumentKeyDown);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, isSubmitting, onClose]);
 
   // Menahan siklus fokus Tab dan Shift+Tab agar tetap berada di dalam modal.
   const handleDialogKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -223,7 +250,14 @@ export function CategoryFormModal({
   const formKey = `${mode}-${initialCategory?.id ?? 'new'}`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-text-primary/50 p-4" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-text-primary/50 p-4"
+      onClick={() => {
+        if (!isSubmitting) {
+          onClose();
+        }
+      }}
+    >
       <div
         ref={dialogRef}
         role="dialog"
@@ -242,6 +276,9 @@ export function CategoryFormModal({
           mode={mode}
           initialCategory={initialCategory}
           existingCategories={existingCategories}
+          isSubmitting={isSubmitting}
+          serverError={serverError}
+          onClearServerError={onClearServerError}
           onClose={onClose}
           onSubmit={onSubmit}
         />
