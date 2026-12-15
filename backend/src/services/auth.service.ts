@@ -4,34 +4,39 @@ import type { UserRegisterResponse, UserLoginResponse, TokenPairResponse, UserPr
 import { createSession, rotateRefreshToken, revokeRefreshToken } from './refresh-token.service.ts';
 import { userRepository } from '../repositories/user.repository.ts';
 import { prisma } from '../config/prisma.ts';
+import { isUniqueViolation } from '../utils/prisma-error.ts';
 import bcrypt from 'bcryptjs';
 
 export async function registerUser(input: registerUserInput): Promise<UserRegisterResponse> {
-  const { name, email, password, role } = input;
+  const normalizedName = input.name.trim();
+  const normalizedEmail = input.email.trim().toLowerCase();
 
-  const existingUser = await prisma.user.findUnique({ where: { email } });
+  const existingUser = await userRepository.findByEmail(normalizedEmail);
   if (existingUser) {
     throw new ConflictError('Email sudah digunakan');
   }
 
-  const hashedPassword = await bcrypt.hash(password, 10);
+  const hashedPassword = await bcrypt.hash(input.password, 10);
 
-  const user = await prisma.user.create({
-    data: {
-      name,
-      email,
+  try {
+    const user = await userRepository.createKeeper({
+      name: normalizedName,
+      email: normalizedEmail,
       password: hashedPassword,
-      role,
-    },
-  });
+    });
 
-  const newUser = {
-    nama: user.name,
-    email: user.email,
-    peran: user.role,
-  };
+    return {
+      nama: user.name,
+      email: user.email,
+      peran: user.role,
+    };
+  } catch (error) {
+    if (isUniqueViolation(error)) {
+      throw new ConflictError('Email sudah digunakan');
+    }
 
-  return newUser;
+    throw error;
+  }
 }
 
 export async function loginUser(input: loginUserInput): Promise<UserLoginResponse> {
