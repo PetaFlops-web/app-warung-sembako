@@ -24,3 +24,43 @@ export interface StockMovementRecord {
   };
   dibuat_pada: string;
 }
+
+// Parameter query untuk mengambil riwayat pergerakan stok dari GET /api/stock-movements.
+export interface GetStockMovementsParams {
+  id_produk?: string;
+  jenis_pergerakan?: StockMovementType;
+  dibuat_oleh?: number;
+  from?: string;
+  to?: string;
+  halaman?: number;
+  limit?: number;
+}
+
+// Metadata pagination riwayat pergerakan stok dari backend.
+export interface StockMovementListMeta {
+  page: number;
+  limit: number;
+  totalData: number;
+  totalPages: number;
+}
+
+// Hasil pengambilan riwayat pergerakan stok beserta metadata pagination.
+export interface StockMovementListResult {
+  items: StockMovementRecord[];
+  meta: StockMovementListMeta;
+}
+
+// Payload pencatatan barang masuk/keluar untuk POST /api/stock-movements.
+export interface CreateStockMovementInput {
+  id_produk: string;
+  jenis_pergerakan: 'IN' | 'OUT';
+  jumlah: number;
+  catatan?: string;
+}
+
+// Payload penyesuaian stok akhir untuk POST /api/stock-adjustments (khusus OWNER).
+export interface CreateStockAdjustmentInput {
+  id_produk: string;
+  jumlah_baru: number;
+  alasan: string;
+}

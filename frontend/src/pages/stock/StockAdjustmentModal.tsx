@@ -9,12 +9,15 @@ import { formatStockQuantity, hasAtMostThreeDecimals } from '../../utils/stock';
 export interface StockAdjustmentModalProps {
   isOpen: boolean;
   products: readonly ProductItem[];
+  isSubmitting?: boolean;
+  serverError?: string | null;
+  onClearServerError?: () => void;
   onClose: () => void;
   onSubmit: (payload: {
     productId: string;
     newStock: number;
     reason: string;
-  }) => void;
+  }) => Promise<void> | void;
 }
 
 const FOCUSABLE_SELECTOR =
@@ -22,11 +25,21 @@ const FOCUSABLE_SELECTOR =
 
 interface StockAdjustmentFormContentProps {
   products: readonly ProductItem[];
+  isSubmitting: boolean;
+  serverError: string | null;
+  onClearServerError?: () => void;
   onClose: () => void;
   onSubmit: StockAdjustmentModalProps['onSubmit'];
 }
 
-function StockAdjustmentFormContent({ products, onClose, onSubmit }: StockAdjustmentFormContentProps) {
+function StockAdjustmentFormContent({
+  products,
+  isSubmitting,
+  serverError,
+  onClearServerError,
+  onClose,
+  onSubmit,
+}: StockAdjustmentFormContentProps) {
   const [productId, setProductId] = useState(() => products[0]?.id ?? '');
   const [newStockInput, setNewStockInput] = useState(() =>
     products[0] ? String(products[0].jumlah_stok) : ''
@@ -46,6 +59,11 @@ function StockAdjustmentFormContent({ products, onClose, onSubmit }: StockAdjust
 
   const handleFormSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isSubmitting) {
+      return;
+    }
+
+    onClearServerError?.();
 
     if (!selectedProduct) {
       return;
@@ -73,7 +91,7 @@ function StockAdjustmentFormContent({ products, onClose, onSubmit }: StockAdjust
       return;
     }
 
-    onSubmit({
+    void onSubmit({
       productId: selectedProduct.id,
       newStock: parsedNewStock,
       reason: trimmedReason,
@@ -82,6 +100,14 @@ function StockAdjustmentFormContent({ products, onClose, onSubmit }: StockAdjust
 
   return (
     <form onSubmit={handleFormSubmit} noValidate className="mt-5 space-y-4">
+      {serverError && (
+        <div
+          role="alert"
+          className="rounded-control border border-feedback-danger/30 bg-feedback-danger-bg px-3.5 py-2.5 text-body text-feedback-danger"
+        >
+          {serverError}
+        </div>
+      )}
       <SelectField
         id="adjustment-product-select"
         name="id_produk"
@@ -129,10 +155,16 @@ function StockAdjustmentFormContent({ products, onClose, onSubmit }: StockAdjust
       />
 
       <div className="flex flex-col gap-3 pt-2 md:flex-row md:justify-end">
-        <Button type="button" variant="secondary" onClick={onClose} className="w-full md:w-auto">
+        <Button type="button" variant="secondary" disabled={isSubmitting} onClick={onClose} className="w-full md:w-auto">
           Batal
         </Button>
-        <Button type="submit" variant="primary" className="w-full md:w-auto">
+        <Button
+          type="submit"
+          variant="primary"
+          isLoading={isSubmitting}
+          loadingText="Menyimpan…"
+          className="w-full md:w-auto"
+        >
           <span className="inline-flex items-center gap-2">
             <SlidersHorizontal className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Simpan Penyesuaian</span>
@@ -143,7 +175,15 @@ function StockAdjustmentFormContent({ products, onClose, onSubmit }: StockAdjust
   );
 }
 
-export function StockAdjustmentModal({ isOpen, products, onClose, onSubmit }: StockAdjustmentModalProps) {
+export function StockAdjustmentModal({
+  isOpen,
+  products,
+  isSubmitting = false,
+  serverError = null,
+  onClearServerError,
+  onClose,
+  onSubmit,
+}: StockAdjustmentModalProps) {
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
@@ -173,7 +213,7 @@ export function StockAdjustmentModal({ isOpen, products, onClose, onSubmit }: St
     document.body.style.overflow = 'hidden';
 
     const handleKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && !isSubmitting) {
         event.preventDefault();
         onClose();
       }
@@ -207,7 +247,14 @@ export function StockAdjustmentModal({ isOpen, products, onClose, onSubmit }: St
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-text-primary/50 p-4" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-text-primary/50 p-4"
+      onClick={() => {
+        if (!isSubmitting) {
+          onClose();
+        }
+      }}
+    >
       <div
         ref={dialogRef}
         role="dialog"
@@ -223,7 +270,15 @@ export function StockAdjustmentModal({ isOpen, products, onClose, onSubmit }: St
         <p className="mt-1 text-body text-text-secondary">
           Tetapkan jumlah stok akhir hasil pemeriksaan fisik.
         </p>
-        <StockAdjustmentFormContent products={products} onClose={onClose} onSubmit={onSubmit} />
+        <StockAdjustmentFormContent
+          key={`${isOpen ? 'open' : 'closed'}-${products.length}`}
+          products={products}
+          isSubmitting={isSubmitting}
+          serverError={serverError}
+          onClearServerError={onClearServerError}
+          onClose={onClose}
+          onSubmit={onSubmit}
+        />
       </div>
     </div>
   );

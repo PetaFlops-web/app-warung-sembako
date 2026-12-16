@@ -9,13 +9,16 @@ import { formatStockQuantity, hasAtMostThreeDecimals } from '../../utils/stock';
 export interface StockMovementModalProps {
   isOpen: boolean;
   products: readonly ProductItem[];
+  isSubmitting?: boolean;
+  serverError?: string | null;
+  onClearServerError?: () => void;
   onClose: () => void;
   onSubmit: (payload: {
     productId: string;
     type: 'IN' | 'OUT';
     quantity: number;
     note: string | null;
-  }) => string | null;
+  }) => Promise<void> | void;
 }
 
 const FOCUSABLE_SELECTOR =
@@ -23,11 +26,21 @@ const FOCUSABLE_SELECTOR =
 
 interface StockMovementFormContentProps {
   products: readonly ProductItem[];
+  isSubmitting: boolean;
+  serverError: string | null;
+  onClearServerError?: () => void;
   onClose: () => void;
   onSubmit: StockMovementModalProps['onSubmit'];
 }
 
-function StockMovementFormContent({ products, onClose, onSubmit }: StockMovementFormContentProps) {
+function StockMovementFormContent({
+  products,
+  isSubmitting,
+  serverError,
+  onClearServerError,
+  onClose,
+  onSubmit,
+}: StockMovementFormContentProps) {
   const [productId, setProductId] = useState(() => products[0]?.id ?? '');
   const [movementType, setMovementType] = useState<'IN' | 'OUT'>('IN');
   const [quantityInput, setQuantityInput] = useState('');
@@ -40,7 +53,12 @@ function StockMovementFormContent({ products, onClose, onSubmit }: StockMovement
 
   const handleFormSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isSubmitting) {
+      return;
+    }
+
     setFormError(null);
+    onClearServerError?.();
 
     if (!selectedProduct) {
       setFormError('Pilih produk fisik yang valid.');
@@ -71,26 +89,24 @@ function StockMovementFormContent({ products, onClose, onSubmit }: StockMovement
       return;
     }
 
-    const submitError = onSubmit({
+    void onSubmit({
       productId: selectedProduct.id,
       type: movementType,
       quantity: parsedQty,
       note: trimmedNote.length > 0 ? trimmedNote : null,
     });
-
-    if (submitError) {
-      setFormError(submitError);
-    }
   };
+
+  const activeError = formError ?? serverError;
 
   return (
     <form onSubmit={handleFormSubmit} noValidate className="mt-5 space-y-4">
-      {formError && (
+      {activeError && (
         <div
           role="alert"
           className="rounded-control border border-feedback-danger/30 bg-feedback-danger-bg px-3.5 py-2.5 text-body text-feedback-danger"
         >
-          {formError}
+          {activeError}
         </div>
       )}
 
@@ -160,10 +176,16 @@ function StockMovementFormContent({ products, onClose, onSubmit }: StockMovement
       />
 
       <div className="flex flex-col gap-3 pt-2 md:flex-row md:justify-end">
-        <Button type="button" variant="secondary" onClick={onClose} className="w-full md:w-auto">
+        <Button type="button" variant="secondary" disabled={isSubmitting} onClick={onClose} className="w-full md:w-auto">
           Batal
         </Button>
-        <Button type="submit" variant="primary" className="w-full md:w-auto">
+        <Button
+          type="submit"
+          variant="primary"
+          isLoading={isSubmitting}
+          loadingText="Menyimpan…"
+          className="w-full md:w-auto"
+        >
           <span className="inline-flex items-center gap-2">
             {movementType === 'IN' ? (
               <ArrowDownToLine className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -178,7 +200,15 @@ function StockMovementFormContent({ products, onClose, onSubmit }: StockMovement
   );
 }
 
-export function StockMovementModal({ isOpen, products, onClose, onSubmit }: StockMovementModalProps) {
+export function StockMovementModal({
+  isOpen,
+  products,
+  isSubmitting = false,
+  serverError = null,
+  onClearServerError,
+  onClose,
+  onSubmit,
+}: StockMovementModalProps) {
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
@@ -208,7 +238,7 @@ export function StockMovementModal({ isOpen, products, onClose, onSubmit }: Stoc
     document.body.style.overflow = 'hidden';
 
     const handleKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && !isSubmitting) {
         event.preventDefault();
         onClose();
       }
@@ -242,7 +272,14 @@ export function StockMovementModal({ isOpen, products, onClose, onSubmit }: Stoc
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-text-primary/50 p-4" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-text-primary/50 p-4"
+      onClick={() => {
+        if (!isSubmitting) {
+          onClose();
+        }
+      }}
+    >
       <div
         ref={dialogRef}
         role="dialog"
@@ -258,7 +295,15 @@ export function StockMovementModal({ isOpen, products, onClose, onSubmit }: Stoc
         <p className="mt-1 text-body text-text-secondary">
           Catat barang masuk atau barang keluar untuk produk fisik.
         </p>
-        <StockMovementFormContent products={products} onClose={onClose} onSubmit={onSubmit} />
+        <StockMovementFormContent
+          key={`${isOpen ? 'open' : 'closed'}-${products.length}`}
+          products={products}
+          isSubmitting={isSubmitting}
+          serverError={serverError}
+          onClearServerError={onClearServerError}
+          onClose={onClose}
+          onSubmit={onSubmit}
+        />
       </div>
     </div>
   );
