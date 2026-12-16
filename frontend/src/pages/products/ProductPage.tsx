@@ -166,18 +166,19 @@ export function ProductPage({
     [appliedSearchQuery, selectedCategoryId, selectedStatusFilter, currentPage],
   );
 
-  const productListSwrKey = !isPreviewMode ? (['products', listQueryParams] as const) : null;
+  // Menyertakan userRole pada cache key agar data sensitif OWNER (seperti harga_beli) tidak bocor ke sesi KEEPER.
+  const productListSwrKey = !isPreviewMode ? (['products', userRole, listQueryParams] as const) : null;
 
   const {
     data: listData,
     error: listError,
     isLoading: isApiListLoading,
     mutate: mutateList,
-  } = useSWR(productListSwrKey, ([, params]) => getProducts(params));
+  } = useSWR(productListSwrKey, ([, , params]) => getProducts(params));
 
   const productDetailSwrKey =
     !isPreviewMode && selectedProductId && (viewMode === 'detail' || viewMode === 'edit')
-      ? (['product', selectedProductId] as const)
+      ? (['product', userRole, selectedProductId] as const)
       : null;
 
   const {
@@ -185,7 +186,7 @@ export function ProductPage({
     error: detailError,
     isLoading: isDetailLoading,
     mutate: mutateDetail,
-  } = useSWR(productDetailSwrKey, ([, id]) => getProductById(id));
+  } = useSWR(productDetailSwrKey, ([, , id]) => getProductById(id));
 
   // Data produk lokal untuk mode DEV preview.
   const activePreviewProducts = useMemo(() => {
@@ -365,6 +366,8 @@ export function ProductPage({
           nama: values.nama,
           kategori: { id: category.id, nama: category.name },
           satuan: values.satuan,
+          ...(values.pemasok !== undefined ? { pemasok: values.pemasok } : {}),
+          ...(values.hargaBeli !== undefined ? { harga_beli: values.hargaBeli } : {}),
           harga_jual: values.hargaJual,
           jumlah_stok: initialStock,
           stok_minimum: values.jenisPersediaan === 'non-fisik' ? 0 : values.stokMinimum,
@@ -400,6 +403,8 @@ export function ProductPage({
                   nama: values.nama,
                   kategori: { id: category.id, nama: category.name },
                   satuan: values.satuan,
+                  ...(values.pemasok !== undefined ? { pemasok: values.pemasok } : {}),
+                  ...(values.hargaBeli !== undefined ? { harga_beli: values.hargaBeli } : {}),
                   harga_jual: values.hargaJual,
                   jenis_persediaan: values.jenisPersediaan,
                   stok_minimum: nextMinStock,
@@ -425,10 +430,18 @@ export function ProductPage({
 
     try {
       if (viewMode === 'add') {
+        if (values.hargaBeli === undefined) {
+          setIsSubmitting(false);
+          setFormServerError('Harga beli wajib diisi.');
+          return;
+        }
+
         const created = await createProduct({
           nama: values.nama,
           id_kategori: values.kategoriId,
           satuan: values.satuan,
+          pemasok: values.pemasok,
+          harga_beli: values.hargaBeli,
           harga_jual: values.hargaJual,
           stok_minimum: values.jenisPersediaan === 'non-fisik' ? 0 : values.stokMinimum,
           jenis_persediaan: values.jenisPersediaan,
@@ -448,6 +461,8 @@ export function ProductPage({
           nama: values.nama,
           id_kategori: values.kategoriId,
           satuan: values.satuan,
+          pemasok: values.pemasok,
+          harga_beli: values.hargaBeli,
           harga_jual: values.hargaJual,
           jenis_persediaan: values.jenisPersediaan,
           stok_minimum: values.jenisPersediaan === 'non-fisik' ? 0 : values.stokMinimum,

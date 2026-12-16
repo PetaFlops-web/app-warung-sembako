@@ -21,6 +21,8 @@ export interface ProductItem {
   nama: string;
   kategori: ProductCategoryRef;
   satuan: string;
+  pemasok?: string | null;
+  harga_beli?: number;
   harga_jual: number;
   jumlah_stok: number;
   stok_minimum: number;
@@ -64,6 +66,8 @@ export interface CreateProductInput {
   nama: string;
   id_kategori: string;
   satuan: string;
+  pemasok?: string | null;
+  harga_beli: number;
   harga_jual: number;
   stok_minimum: number;
   jenis_persediaan: InventoryType;
@@ -76,6 +80,8 @@ export interface UpdateProductInput {
   nama?: string;
   id_kategori?: string;
   satuan?: string;
+  pemasok?: string | null;
+  harga_beli?: number;
   harga_jual?: number;
   stok_minimum?: number;
   jenis_persediaan?: InventoryType;

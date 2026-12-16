@@ -14,6 +14,8 @@ export interface ProductFormSubmitValues {
   nama: string;
   kategoriId: string;
   satuan: string;
+  pemasok?: string | null;
+  hargaBeli?: number;
   hargaJual: number;
   jenisPersediaan: InventoryType;
   stokMinimum: number;
@@ -39,6 +41,8 @@ interface FormErrors {
   nama?: string;
   kategoriId?: string;
   satuan?: string;
+  pemasok?: string;
+  hargaBeli?: string;
   hargaJual?: string;
   jenisPersediaan?: string;
   stokMinimum?: string;
@@ -48,6 +52,7 @@ interface FormErrors {
 
 const MAX_PRODUCT_NAME_LENGTH = 120;
 const MAX_UNIT_LENGTH = 20;
+const MAX_SUPPLIER_LENGTH = 100;
 const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png']);
 
@@ -73,6 +78,12 @@ export function ProductFormView({
   const [nama, setNama] = useState(() => (isEdit && initialProduct ? initialProduct.nama : ''));
   const [kategoriId, setKategoriId] = useState(() => (isEdit && initialProduct ? initialProduct.kategori.id : ''));
   const [satuan, setSatuan] = useState(() => (isEdit && initialProduct ? initialProduct.satuan : ''));
+  const [pemasok, setPemasok] = useState(() => (isEdit && initialProduct?.pemasok ? initialProduct.pemasok : ''));
+  const [hargaBeli, setHargaBeli] = useState(() =>
+    isEdit && initialProduct && typeof initialProduct.harga_beli === 'number'
+      ? String(initialProduct.harga_beli)
+      : ''
+  );
   const [hargaJual, setHargaJual] = useState(() => (isEdit && initialProduct ? String(initialProduct.harga_jual) : ''));
   const [jenisPersediaan, setJenisPersediaan] = useState<InventoryType>(() =>
     isEdit && initialProduct ? initialProduct.jenis_persediaan : 'fisik'
@@ -198,6 +209,30 @@ export function ProductFormView({
       nextErrors.satuan = 'Satuan maksimal 20 karakter.';
     }
 
+    const trimmedPemasok = pemasok.trim();
+    if (trimmedPemasok.length > MAX_SUPPLIER_LENGTH) {
+      nextErrors.pemasok = 'Pemasok maksimal 100 karakter.';
+    }
+
+    // Create wajib mengisi harga beli integer >= 0; Edit boleh mengosongkan jika tidak mengubah nilai lama.
+    const trimmedHargaBeli = hargaBeli.trim();
+    let parsedHargaBeli: number | undefined;
+    if (!isEdit) {
+      const numericHargaBeli = Number(trimmedHargaBeli);
+      if (trimmedHargaBeli.length === 0 || !Number.isInteger(numericHargaBeli) || numericHargaBeli < 0) {
+        nextErrors.hargaBeli = 'Masukkan bilangan bulat Rupiah.';
+      } else {
+        parsedHargaBeli = numericHargaBeli;
+      }
+    } else if (trimmedHargaBeli.length > 0) {
+      const numericHargaBeli = Number(trimmedHargaBeli);
+      if (!Number.isInteger(numericHargaBeli) || numericHargaBeli < 0) {
+        nextErrors.hargaBeli = 'Masukkan bilangan bulat Rupiah.';
+      } else if (numericHargaBeli !== initialProduct?.harga_beli) {
+        parsedHargaBeli = numericHargaBeli;
+      }
+    }
+
     const trimmedHarga = hargaJual.trim();
     const parsedHarga = Number(trimmedHarga);
     if (trimmedHarga.length === 0 || !Number.isInteger(parsedHarga) || parsedHarga < 0) {
@@ -248,12 +283,27 @@ export function ProductFormView({
       return { valid: false };
     }
 
+    let resolvedPemasok: string | null | undefined;
+    if (!isEdit) {
+      resolvedPemasok = trimmedPemasok.length > 0 ? trimmedPemasok : undefined;
+    } else {
+      const initialSupplier = initialProduct?.pemasok?.trim() ?? '';
+      if (trimmedPemasok.length === 0 && initialSupplier.length > 0) {
+        // Mengirim null secara eksplisit saat pengguna menghapus pemasok pada mode edit.
+        resolvedPemasok = null;
+      } else if (trimmedPemasok.length > 0 && trimmedPemasok !== initialSupplier) {
+        resolvedPemasok = trimmedPemasok;
+      }
+    }
+
     return {
       valid: true,
       parsed: {
         nama: trimmedNama,
         kategoriId,
         satuan: trimmedSatuan,
+        pemasok: resolvedPemasok,
+        hargaBeli: parsedHargaBeli,
         hargaJual: parsedHarga,
         jenisPersediaan,
         stokMinimum: parsedStokMinimum,
@@ -392,6 +442,40 @@ export function ProductFormView({
             required
             disabled={isSubmitting}
             autoComplete="off"
+          />
+
+          <TextField
+            name="pemasok"
+            label="Pemasok (opsional)"
+            value={pemasok}
+            onChange={(event) => {
+              setPemasok(event.target.value);
+              clearFieldError('pemasok');
+            }}
+            placeholder="Contoh: Toko Grosir Makmur"
+            helperText="Maksimal 100 karakter."
+            error={errors.pemasok}
+            disabled={isSubmitting}
+            autoComplete="off"
+          />
+
+          <TextField
+            name="hargaBeli"
+            label={isEdit ? 'Harga beli' : 'Harga beli'}
+            type="number"
+            inputMode="numeric"
+            min={0}
+            step={1}
+            value={hargaBeli}
+            onChange={(event) => {
+              setHargaBeli(event.target.value);
+              clearFieldError('hargaBeli');
+            }}
+            placeholder="Contoh: 60000"
+            helperText="Bilangan bulat Rupiah."
+            error={errors.hargaBeli}
+            required={!isEdit}
+            disabled={isSubmitting}
           />
 
           <TextField

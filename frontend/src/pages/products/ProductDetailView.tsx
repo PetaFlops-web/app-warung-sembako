@@ -143,6 +143,22 @@ export function ProductDetailView({
             </div>
 
             <div>
+              <dt className="text-caption text-text-secondary">Pemasok</dt>
+              <dd className="mt-1 text-body font-semibold text-text-primary">
+                {product.pemasok && product.pemasok.trim().length > 0 ? product.pemasok : '—'}
+              </dd>
+            </div>
+
+            {isOwner && (
+              <div>
+                <dt className="text-caption text-text-secondary">Harga beli</dt>
+                <dd className="mt-1 text-body font-semibold text-text-primary">
+                  {typeof product.harga_beli === 'number' ? formatRupiah(product.harga_beli) : '—'}
+                </dd>
+              </div>
+            )}
+
+            <div>
               <dt className="text-caption text-text-secondary">Harga jual</dt>
               <dd className="mt-1 text-body font-semibold text-text-primary">{formatRupiah(product.harga_jual)}</dd>
             </div>

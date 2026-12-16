@@ -19,6 +19,8 @@ interface ProductDto {
     nama: string;
   };
   satuan: string;
+  pemasok?: string | null;
+  harga_beli?: number;
   harga_jual: number;
   jumlah_stok: number;
   stok_minimum: number;
@@ -61,6 +63,8 @@ function mapProductDtoToItem(dto: ProductDto): ProductItem {
       nama: dto.kategori.nama,
     },
     satuan: dto.satuan,
+    ...(dto.pemasok !== undefined ? { pemasok: dto.pemasok } : {}),
+    ...(typeof dto.harga_beli === 'number' ? { harga_beli: dto.harga_beli } : {}),
     harga_jual: dto.harga_jual,
     jumlah_stok: dto.jumlah_stok,
     stok_minimum: dto.stok_minimum,
@@ -126,6 +130,10 @@ export async function createProduct(input: CreateProductInput): Promise<ProductI
     formData.append('nama', input.nama);
     formData.append('id_kategori', input.id_kategori);
     formData.append('satuan', input.satuan);
+    if (input.pemasok && input.pemasok.trim().length > 0) {
+      formData.append('pemasok', input.pemasok.trim());
+    }
+    formData.append('harga_beli', String(input.harga_beli));
     formData.append('harga_jual', String(input.harga_jual));
     formData.append(
       'stok_minimum',
@@ -167,6 +175,8 @@ export async function updateProduct(id: string, input: UpdateProductInput): Prom
       ...(input.nama !== undefined ? { nama: input.nama } : {}),
       ...(input.id_kategori !== undefined ? { id_kategori: input.id_kategori } : {}),
       ...(input.satuan !== undefined ? { satuan: input.satuan } : {}),
+      ...(input.pemasok !== undefined ? { pemasok: input.pemasok } : {}),
+      ...(input.harga_beli !== undefined ? { harga_beli: input.harga_beli } : {}),
       ...(input.harga_jual !== undefined ? { harga_jual: input.harga_jual } : {}),
       ...(input.stok_minimum !== undefined ? { stok_minimum: input.stok_minimum } : {}),
       ...(input.jenis_persediaan !== undefined ? { jenis_persediaan: input.jenis_persediaan } : {}),
