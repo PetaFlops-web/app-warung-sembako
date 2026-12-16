@@ -85,6 +85,8 @@ export function toRestockListItem(row: RestockProductRow): RestockListItem {
       nama: row.category.name,
     },
     satuan: row.unit,
+    pemasok: row.supplier ?? null,
+    harga_beli: row.purchasePrice,
     jumlah_stok: stock,
     stok_minimum: minStock,
     selisih_ke_stok_minimum: stock - minStock,

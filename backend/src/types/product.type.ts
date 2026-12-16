@@ -29,6 +29,8 @@ export interface ProductRow {
   id: string;
   name: string;
   unit: string;
+  supplier: string | null;
+  purchasePrice: number;
   price: number;
   stock: unknown;
   minStock: unknown;
@@ -47,6 +49,8 @@ export interface ProductResponse {
   nama: string;
   kategori: ProductCategoryRef;
   satuan: string;
+  pemasok: string | null;
+  harga_beli: number;
   harga_jual: number;
   jumlah_stok: number;
   stok_minimum: number;

@@ -2,10 +2,10 @@ import { z } from 'zod';
 
 export const registerUserSchema = z.object({
   body: z.object({
-    name: z.string("Nama wajib dikirim"),
-    email: z.email("Email tidak valid"),
-    password: z.string().min(6, "Kata sandi minimal 6 karakter"),
-    role: z.enum(['OWNER', 'KEEPER'], "Role harus OWNER atau KEEPER"),
+    name: z.string("Nama wajib dikirim").trim().min(1, "Nama wajib dikirim").max(100, "Nama maksimal 100 karakter"),
+    email: z.string("Email wajib dikirim").trim().email("Email tidak valid").max(150, "Email maksimal 150 karakter"),
+    password: z.string("Kata sandi wajib dikirim").min(6, "Kata sandi minimal 6 karakter").max(128, "Kata sandi maksimal 128 karakter"),
+    role: z.literal('KEEPER', 'Registrasi hanya diperbolehkan untuk role KEEPER').optional(),
   })
 });
 

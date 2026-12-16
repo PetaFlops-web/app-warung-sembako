@@ -7,3 +7,4 @@ export * from './conflict-error.ts';
 export * from './validation-error.ts';
 export * from './internal-server-error.ts';
 export * from './service-unavailable-error.ts';
+export * from './too-many-requests-error.ts';

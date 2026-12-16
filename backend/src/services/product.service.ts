@@ -13,6 +13,14 @@ import type { createProductInput, updateProductInput } from '../schemas/product.
 
 const DUPLICATE_NAME_MESSAGE = 'Nama produk sudah ada pada satuan yang sama';
 
+function normalizeOptionalSupplier(value: string | null | undefined): string | null {
+  if (value === undefined || value === null) {
+    return null;
+  }
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
 export async function listProducts(query: ListProductQuery, requesterRole: string): Promise<ListResult<ProductResponse>> {
   const halaman = parsePage(query.halaman);
   const limit = parseLimit(query.limit);
@@ -75,6 +83,8 @@ export async function createProduct(input: createProductInput, actorId:  number,
     name: nama,
     categoryId: input.id_kategori,
     unit: satuan,
+    supplier: normalizeOptionalSupplier(input.pemasok),
+    purchasePrice: Number(input.harga_beli),
     price: Number(input.harga_jual),
     stock: stokAwal,
     imageId: imageId ?? null,
@@ -122,7 +132,9 @@ export async function updateProduct(id: string, input: updateProductInput): Prom
   const data: Prisma.ProductUncheckedUpdateInput = {
     ...(input.nama === undefined ? {} : { name: nama }),
     ...(input.satuan === undefined ? {} : { unit: satuan }),
+    ...(input.pemasok === undefined ? {} : { supplier: normalizeOptionalSupplier(input.pemasok) }),
     ...(input.id_kategori === undefined ? {} : { categoryId: input.id_kategori }),
+    ...(input.harga_beli === undefined ? {} : { purchasePrice: input.harga_beli }),
     ...(input.harga_jual === undefined ? {} : { price: input.harga_jual }),
     ...(input.stok_minimum === undefined ? {} : { minStock: input.stok_minimum }),
     ...(input.jenis_persediaan === undefined ? {} : { inventoryType: toPrismaInventoryType(input.jenis_persediaan) }),

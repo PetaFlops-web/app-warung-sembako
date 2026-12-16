@@ -67,6 +67,8 @@ export interface ProductStockRiskItem {
   nama: string;
   kategori: ProductCategoryRef;
   satuan: string;
+  pemasok: string | null;
+  harga_beli: number;
   harga_jual: number;
   jumlah_stok: number;
   stok_minimum: number;

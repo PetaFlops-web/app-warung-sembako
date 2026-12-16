@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from 'express'
 import type { JwtPayload } from '../types/auth.type.ts'
 import { AuthenticationError, ForbiddenError } from '../expectation/index.ts'
+import { prisma } from '../config/prisma.ts'
 import TokenManager, { ACCESS_TOKEN_TYPE } from '../utils/token-manager.ts'
 
 function toJwtPayload(decoded: string | object): JwtPayload | null {
@@ -20,7 +21,7 @@ function toJwtPayload(decoded: string | object): JwtPayload | null {
   return { sub, role };
 }
 
-export function requireAuth(req: Request, _res: Response, next: NextFunction): void {
+export async function requireAuth(req: Request, _res: Response, next: NextFunction): Promise<void> {
 
   const authHeader = req.headers.authorization
 
@@ -31,19 +32,40 @@ export function requireAuth(req: Request, _res: Response, next: NextFunction): v
     return
   }
 
-  try {
-    const payload = toJwtPayload(TokenManager.verifyAccessToken(token))
+  let payload: JwtPayload | null;
 
-    if (!payload) {
-      next(new AuthenticationError('Format token tidak valid.'));
+  try {
+    payload = toJwtPayload(TokenManager.verifyAccessToken(token))
+  } catch {
+    next(new AuthenticationError('Token tidak valid atau sudah kadaluarsa.'))
+    return
+  }
+
+  if (!payload) {
+    next(new AuthenticationError('Format token tidak valid.'));
+    return;
+  }
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: payload.sub },
+      select: { id: true, role: true, isActive: true },
+    });
+
+    if (!user) {
+      next(new AuthenticationError('Akun tidak ditemukan atau token tidak valid.'));
       return;
     }
 
-    req.user = payload;
+    if (!user.isActive) {
+      next(new ForbiddenError('Akun Anda telah dinonaktifkan oleh Pemilik Warung.'));
+      return;
+    }
 
-    next()
-  } catch {
-    next(new AuthenticationError('Token tidak valid atau sudah kadaluarsa.'))
+    req.user = { sub: user.id, role: user.role };
+    next();
+  } catch (error) {
+    next(error);
   }
 }
 
