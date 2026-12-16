@@ -1,4 +1,6 @@
+import path from 'node:path';
 import { ConflictError, ForbiddenError, NotFoundError } from '../expectation/index.ts';
+import { uploadObject, publicUrlFor } from '../clients/storage.client.ts';
 import * as categoryService from './category.service.ts';
 import { productRepository } from '../repositories/product.repository.ts';
 import { DEACTIVATED_VISIBILITY_MESSAGE, isOwner, resolveAktifFilter } from '../policies/product.policy.ts';
@@ -68,16 +70,23 @@ export async function createProduct(input: createProductInput, actorId:  number,
   const satuan = input.satuan.trim();
   const duplicate = await productRepository.findDuplicate(nama, satuan);
 
-  const imagePath = file ? `/uploads/${file.filename}` : null;
-  const imageId = imagePath ? imagePath.split('/').pop() : null;
-
-
   if (duplicate) {
     throw new ConflictError(DUPLICATE_NAME_MESSAGE);
   }
 
   await categoryService.assertExists(input.id_kategori);
-  
+
+  // Upload gambar ke object storage setelah validasi lolos (hindari objek yatim bila request gagal).
+  let imageId: string | null = null;
+  let imageUrl: string | null = null;
+  if (file) {
+    const ext = path.extname(file.originalname) || '.jpg';
+    const key = `products/${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`;
+    await uploadObject(key, file.buffer, file.mimetype);
+    imageId = key;
+    imageUrl = publicUrlFor(key);
+  }
+
   const stokAwal = input.jumlah_stok_awal !== undefined ? Number(input.jumlah_stok_awal) : 0;
   const data: Prisma.ProductUncheckedCreateInput = {
     name: nama,
@@ -87,8 +96,8 @@ export async function createProduct(input: createProductInput, actorId:  number,
     purchasePrice: Number(input.harga_beli),
     price: Number(input.harga_jual),
     stock: stokAwal,
-    imageId: imageId ?? null,
-    imageUrl: imagePath,
+    imageId: imageId,
+    imageUrl: imageUrl,
     minStock: Number(input.stok_minimum),
     inventoryType: input.jenis_persediaan ? toPrismaInventoryType(input.jenis_persediaan) : 'FISIK',
     createdById: actorId,

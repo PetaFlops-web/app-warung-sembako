@@ -1,26 +1,10 @@
 import multer from 'multer';
-import type { FileFilterCallback } from 'multer'; 
+import type { FileFilterCallback } from 'multer';
 import type { Request, Response, NextFunction } from 'express';
-import path from 'node:path';
-import fs from 'node:fs';
 import { ERROR_CODE, ValidationError } from '../expectation/index.ts';
 
-const uploadDir = path.resolve(process.cwd(), 'src/uploads');
-
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
-
-const storage = multer.diskStorage({
-  destination: (_req: Request, _file: Express.Multer.File, cb) => {
-    cb(null, uploadDir);
-  },
-  filename: (_req: Request, file: Express.Multer.File, cb) => {
-    const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-    const ext = path.extname(file.originalname);
-    cb(null, `${file.fieldname}-${uniqueSuffix}${ext}`);
-  },
-});
+// File disimpan di memori (req.file.buffer); upload ke object storage dilakukan di service.
+const storage = multer.memoryStorage();
 
 const fileFilter = (
   _req: Request,
