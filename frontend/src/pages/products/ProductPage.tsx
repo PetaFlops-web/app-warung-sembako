@@ -1,14 +1,24 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import useSWR, { useSWRConfig } from 'swr';
 import { Eye, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { normalizeApiError } from '../../api/client';
 import { ApplicationLayout } from '../../components/layout/ApplicationLayout';
 import { NAVIGATION_ITEMS, type NavigationKey } from '../../components/layout/navigationItems';
 import { Button } from '../../components/ui/Button';
 import { SelectField } from '../../components/ui/SelectField';
 import { TextField } from '../../components/ui/TextField';
-import type { UserRole } from '../../types/auth';
-import type { ProductItem, StockStatus } from '../../types/product';
 import { CATEGORIES_DUMMY_PAYLOAD } from '../../data/mock/categories';
 import { PRODUCTS_DUMMY_PAYLOAD } from '../../data/mock/products';
+import { getCategories } from '../../services/category.service';
+import {
+  createProduct,
+  deleteProduct,
+  getProductById,
+  getProducts,
+  updateProduct,
+} from '../../services/product.service';
+import type { UserRole } from '../../types/auth';
+import type { GetProductsParams, ProductItem, StockStatus } from '../../types/product';
 import { formatRupiah } from '../../utils/format';
 import {
   computeStockStatus,
@@ -38,6 +48,10 @@ export interface ProductPageProps {
   onNavSelect?: (key: NavigationKey) => void;
 }
 
+const PRODUCT_PAGE_LIMIT = 20;
+const CATEGORY_DROPDOWN_PARAMS = { halaman: 1, limit: 100 } as const;
+const CATEGORY_DROPDOWN_SWR_KEY = ['categories', CATEGORY_DROPDOWN_PARAMS] as const;
+
 const STATUS_FILTER_OPTIONS: readonly {
   value: StockStatusFilter;
   label: string;
@@ -48,39 +62,46 @@ const STATUS_FILTER_OPTIONS: readonly {
   { value: 'OUT_OF_STOCK', label: 'Habis' },
 ];
 
-// Halaman Data Master Produk berbasis data simulasi lokal dan shell ApplicationLayout.
+// Halaman Data Master Produk yang terhubung ke backend melalui SWR dan Product Service.
 export function ProductPage({
   userRole,
   userName,
-  initialProducts = PRODUCTS_DUMMY_PAYLOAD.data,
-  initialListState = 'ready',
+  initialProducts,
+  initialListState,
   onNavSelect,
 }: ProductPageProps) {
   const isOwner = userRole === 'OWNER';
+  // Mode preview DEV aktif hanya ketika props simulasi diberikan eksplisit oleh App.tsx.
+  const isPreviewMode = initialProducts !== undefined || initialListState !== undefined;
+  const { mutate: globalMutate } = useSWRConfig();
 
-  // State data produk simulasi dan daftar ID hasil soft delete lokal (bukan mutasi aktif=false).
-  const [products, setProducts] = useState<readonly ProductItem[]>(() => initialProducts);
-  const [deletedProductIds, setDeletedProductIds] = useState<readonly string[]>([]);
+  // State khusus mode DEV preview agar tidak memanggil backend saat ?preview=products dibuka.
+  const [previewProducts, setPreviewProducts] = useState<readonly ProductItem[]>(
+    () => initialProducts ?? PRODUCTS_DUMMY_PAYLOAD.data,
+  );
+  const [deletedPreviewIds, setDeletedPreviewIds] = useState<readonly string[]>([]);
+  const [previewListState, setPreviewListState] = useState<ProductListUiState>(
+    initialListState ?? 'ready',
+  );
 
-  // State navigasi tampilan internal dan UI state daftar.
+  // State navigasi tampilan internal, pencarian, filter, dan pagination.
   const [viewMode, setViewMode] = useState<ProductPageViewMode>('list');
-  const [listState, setListState] = useState<ProductListUiState>(initialListState);
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
-
-  // State pencarian dan filter daftar produk.
   const [searchInput, setSearchInput] = useState('');
   const [appliedSearchQuery, setAppliedSearchQuery] = useState('');
   const [selectedCategoryId, setSelectedCategoryId] = useState('');
   const [selectedStatusFilter, setSelectedStatusFilter] = useState<StockStatusFilter>('ALL');
+  const [currentPage, setCurrentPage] = useState(1);
 
-  // State modal hapus, status proses simpan/hapus, dan notifikasi toast.
+  // State modal hapus, status proses mutasi, error form/modal, dan notifikasi toast.
   const [productToDelete, setProductToDelete] = useState<ProductItem | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formServerError, setFormServerError] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteErrorMessage, setDeleteErrorMessage] = useState<string | null>(null);
   const [toast, setToast] = useState<ProductToastState | null>(null);
   const [navNotice, setNavNotice] = useState<string | null>(null);
 
-  // Menyimpan daftar blob URL lokal agar dibersihkan saat produk dihapus atau halaman unmount.
   const createdObjectUrlsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
@@ -105,18 +126,77 @@ export function ProductPage({
     };
   }, [toast]);
 
-  const categories = CATEGORIES_DUMMY_PAYLOAD.data;
+  // Menunda request pencarian 300ms saat mengetik dan mereset pagination ke halaman 1.
+  useEffect(() => {
+    if (searchInput === appliedSearchQuery) {
+      return;
+    }
 
-  // Menyaring produk yang belum dihapus secara soft delete lokal.
-  const activeProducts = useMemo(() => {
-    const deletedSet = new Set(deletedProductIds);
-    return products.filter((item) => !deletedSet.has(item.id));
-  }, [products, deletedProductIds]);
+    const timer = window.setTimeout(() => {
+      setAppliedSearchQuery(searchInput);
+      setCurrentPage(1);
+    }, 300);
 
-  const filteredProducts = useMemo(() => {
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [searchInput, appliedSearchQuery]);
+
+  // Mengambil daftar kategori dari Category Service menggunakan cache key yang sama dengan CategoryPage.
+  const { data: categoriesData } = useSWR(
+    !isPreviewMode ? CATEGORY_DROPDOWN_SWR_KEY : null,
+    () => getCategories(CATEGORY_DROPDOWN_PARAMS),
+  );
+
+  const categories = useMemo(
+    () => (isPreviewMode ? CATEGORIES_DUMMY_PAYLOAD.data : (categoriesData?.items ?? [])),
+    [isPreviewMode, categoriesData],
+  );
+
+  const listQueryParams: GetProductsParams = useMemo(
+    () => ({
+      q: appliedSearchQuery.trim() || undefined,
+      id_kategori: selectedCategoryId || undefined,
+      status_stok: selectedStatusFilter !== 'ALL' ? selectedStatusFilter : undefined,
+      aktif: 'true',
+      sort: 'nama',
+      halaman: currentPage,
+      limit: PRODUCT_PAGE_LIMIT,
+    }),
+    [appliedSearchQuery, selectedCategoryId, selectedStatusFilter, currentPage],
+  );
+
+  const productListSwrKey = !isPreviewMode ? (['products', listQueryParams] as const) : null;
+
+  const {
+    data: listData,
+    error: listError,
+    isLoading: isApiListLoading,
+    mutate: mutateList,
+  } = useSWR(productListSwrKey, ([, params]) => getProducts(params));
+
+  const productDetailSwrKey =
+    !isPreviewMode && selectedProductId && (viewMode === 'detail' || viewMode === 'edit')
+      ? (['product', selectedProductId] as const)
+      : null;
+
+  const {
+    data: detailData,
+    error: detailError,
+    isLoading: isDetailLoading,
+    mutate: mutateDetail,
+  } = useSWR(productDetailSwrKey, ([, id]) => getProductById(id));
+
+  // Data produk lokal untuk mode DEV preview.
+  const activePreviewProducts = useMemo(() => {
+    const deletedSet = new Set(deletedPreviewIds);
+    return previewProducts.filter((item) => !deletedSet.has(item.id));
+  }, [previewProducts, deletedPreviewIds]);
+
+  const filteredPreviewProducts = useMemo(() => {
     const normalizedQuery = appliedSearchQuery.trim().toLowerCase();
 
-    return activeProducts.filter((product) => {
+    return activePreviewProducts.filter((product) => {
       if (normalizedQuery.length > 0 && !product.nama.toLowerCase().includes(normalizedQuery)) {
         return false;
       }
@@ -125,21 +205,31 @@ export function ProductPage({
         return false;
       }
 
-      if (selectedStatusFilter !== 'ALL') {
-        // Produk non-fisik memiliki status_stok null sehingga tidak masuk ke Normal/Menipis/Habis.
-        if (product.status_stok !== selectedStatusFilter) {
-          return false;
-        }
+      if (selectedStatusFilter !== 'ALL' && product.status_stok !== selectedStatusFilter) {
+        return false;
       }
 
       return true;
     });
-  }, [activeProducts, appliedSearchQuery, selectedCategoryId, selectedStatusFilter]);
+  }, [activePreviewProducts, appliedSearchQuery, selectedCategoryId, selectedStatusFilter]);
 
-  const selectedProduct = useMemo(
-    () => activeProducts.find((item) => item.id === selectedProductId) ?? null,
-    [activeProducts, selectedProductId]
-  );
+  const displayedProducts = isPreviewMode ? filteredPreviewProducts : (listData?.items ?? []);
+  const paginationMeta = isPreviewMode ? null : (listData?.meta ?? null);
+
+  const effectiveListState: ProductListUiState = isPreviewMode
+    ? previewListState
+    : isApiListLoading && !listData
+      ? 'loading'
+      : listError
+        ? 'error'
+        : 'ready';
+
+  const selectedProduct = useMemo(() => {
+    if (isPreviewMode) {
+      return activePreviewProducts.find((item) => item.id === selectedProductId) ?? null;
+    }
+    return detailData ?? listData?.items.find((item) => item.id === selectedProductId) ?? null;
+  }, [isPreviewMode, activePreviewProducts, selectedProductId, detailData, listData]);
 
   const hasActiveFilter =
     appliedSearchQuery.trim().length > 0 || selectedCategoryId !== '' || selectedStatusFilter !== 'ALL';
@@ -147,6 +237,17 @@ export function ProductPage({
   const handleSearchSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setAppliedSearchQuery(searchInput);
+    setCurrentPage(1);
+  };
+
+  const handleCategoryFilterChange = (categoryId: string) => {
+    setSelectedCategoryId(categoryId);
+    setCurrentPage(1);
+  };
+
+  const handleStatusFilterChange = (status: StockStatusFilter) => {
+    setSelectedStatusFilter(status);
+    setCurrentPage(1);
   };
 
   const handleResetFilters = () => {
@@ -154,10 +255,15 @@ export function ProductPage({
     setAppliedSearchQuery('');
     setSelectedCategoryId('');
     setSelectedStatusFilter('ALL');
+    setCurrentPage(1);
   };
 
   const handleRetryLoad = () => {
-    setListState('ready');
+    if (isPreviewMode) {
+      setPreviewListState('ready');
+      return;
+    }
+    void mutateList();
   };
 
   const handleOpenDetail = (product: ProductItem) => {
@@ -172,6 +278,7 @@ export function ProductPage({
     }
 
     setSelectedProductId(null);
+    setFormServerError(null);
     setViewMode('add');
     setNavNotice(null);
   };
@@ -182,6 +289,7 @@ export function ProductPage({
     }
 
     setSelectedProductId(product.id);
+    setFormServerError(null);
     setViewMode('edit');
     setNavNotice(null);
   };
@@ -191,6 +299,7 @@ export function ProductPage({
       return;
     }
 
+    setDeleteErrorMessage(null);
     setProductToDelete(product);
   };
 
@@ -198,119 +307,211 @@ export function ProductPage({
     if (isDeleting) {
       return;
     }
+    setDeleteErrorMessage(null);
     setProductToDelete(null);
   };
 
-  const handleFormSubmit = (values: ProductFormSubmitValues) => {
-    if (!isOwner) {
+  // Merevalidasi seluruh cache list dan detail produk tanpa menimpa status sukses mutasi jika gagal.
+  const revalidateProductCachesSafely = async (successTitle: string, successMessage: string) => {
+    try {
+      await globalMutate(
+        (key) => Array.isArray(key) && (key[0] === 'products' || key[0] === 'product'),
+        undefined,
+        { revalidate: true },
+      );
+      setToast({
+        type: 'success',
+        title: successTitle,
+        message: successMessage,
+      });
+    } catch {
+      setToast({
+        type: 'success',
+        title: successTitle,
+        message: `${successMessage} Daftar produk belum dapat disegarkan ulang.`,
+      });
+    }
+  };
+
+  // Menangani simpan form tambah dan edit produk pada mode API maupun mode DEV preview.
+  const handleFormSubmit = async (values: ProductFormSubmitValues) => {
+    if (!isOwner || isSubmitting) {
       return;
     }
 
-    const category = categories.find((cat) => cat.id === values.kategoriId);
-    if (!category) {
-      setToast({
-        type: 'error',
-        title: 'Gagal',
-        message: 'Produk belum tersimpan. Coba lagi.',
-      });
+    if (isPreviewMode) {
+      const category = categories.find((cat) => cat.id === values.kategoriId);
+      if (!category) {
+        setToast({
+          type: 'error',
+          title: 'Gagal',
+          message: 'Produk belum tersimpan. Coba lagi.',
+        });
+        return;
+      }
+
+      const nowIso = new Date().toISOString();
+
+      if (viewMode === 'add') {
+        const initialStock = values.jenisPersediaan === 'non-fisik' ? 0 : (values.stokAwal ?? 0);
+        const stockStatus = computeStockStatus(initialStock, values.stokMinimum, values.jenisPersediaan);
+
+        if (values.gambarPreviewUrl) {
+          createdObjectUrlsRef.current.add(values.gambarPreviewUrl);
+        }
+
+        const newProduct: ProductItem = {
+          id: `sim-prod-${Date.now()}`,
+          nama: values.nama,
+          kategori: { id: category.id, nama: category.name },
+          satuan: values.satuan,
+          harga_jual: values.hargaJual,
+          jumlah_stok: initialStock,
+          stok_minimum: values.jenisPersediaan === 'non-fisik' ? 0 : values.stokMinimum,
+          status_stok: stockStatus,
+          status_stok_label: stockStatus === null ? null : STOCK_STATUS_LABELS[stockStatus],
+          jenis_persediaan: values.jenisPersediaan,
+          gambar_id: values.gambarFileName ? `sim-img-${Date.now()}` : null,
+          gambar_url: values.gambarPreviewUrl ?? null,
+          aktif: true,
+          dibuat_pada: nowIso,
+          diperbarui_pada: nowIso,
+        };
+
+        setPreviewProducts((prev) => [newProduct, ...prev]);
+        setViewMode('list');
+        setToast({
+          type: 'success',
+          title: 'Berhasil',
+          message: 'Produk berhasil ditambahkan.',
+        });
+        return;
+      }
+
+      if (viewMode === 'edit' && selectedProduct) {
+        const nextMinStock = values.jenisPersediaan === 'non-fisik' ? 0 : values.stokMinimum;
+        const nextStatus = computeStockStatus(selectedProduct.jumlah_stok, nextMinStock, values.jenisPersediaan);
+
+        setPreviewProducts((prev) =>
+          prev.map((item) =>
+            item.id === selectedProduct.id
+              ? {
+                  ...item,
+                  nama: values.nama,
+                  kategori: { id: category.id, nama: category.name },
+                  satuan: values.satuan,
+                  harga_jual: values.hargaJual,
+                  jenis_persediaan: values.jenisPersediaan,
+                  stok_minimum: nextMinStock,
+                  status_stok: nextStatus,
+                  status_stok_label: nextStatus === null ? null : STOCK_STATUS_LABELS[nextStatus],
+                  diperbarui_pada: nowIso,
+                }
+              : item,
+          ),
+        );
+        setViewMode('detail');
+        setToast({
+          type: 'success',
+          title: 'Berhasil',
+          message: 'Perubahan produk tersimpan.',
+        });
+      }
       return;
     }
 
     setIsSubmitting(true);
-    const nowIso = new Date().toISOString();
+    setFormServerError(null);
 
-    if (viewMode === 'add') {
-      const initialStock = values.jenisPersediaan === 'non-fisik' ? 0 : (values.stokAwal ?? 0);
-      const stockStatus = computeStockStatus(initialStock, values.stokMinimum, values.jenisPersediaan);
+    try {
+      if (viewMode === 'add') {
+        const created = await createProduct({
+          nama: values.nama,
+          id_kategori: values.kategoriId,
+          satuan: values.satuan,
+          harga_jual: values.hargaJual,
+          stok_minimum: values.jenisPersediaan === 'non-fisik' ? 0 : values.stokMinimum,
+          jenis_persediaan: values.jenisPersediaan,
+          jumlah_stok_awal: values.jenisPersediaan === 'fisik' ? values.stokAwal : undefined,
+          gambarFile: values.gambarFile,
+        });
 
-      if (values.gambarPreviewUrl) {
-        createdObjectUrlsRef.current.add(values.gambarPreviewUrl);
+        setIsSubmitting(false);
+        setViewMode('list');
+        setCurrentPage(1);
+        await revalidateProductCachesSafely('Berhasil', `Produk "${created.nama}" berhasil ditambahkan.`);
+        return;
       }
 
-      const newProduct: ProductItem = {
-        id: `sim-prod-${Date.now()}`,
-        nama: values.nama,
-        kategori: { id: category.id, nama: category.name },
-        satuan: values.satuan,
-        harga_jual: values.hargaJual,
-        jumlah_stok: initialStock,
-        stok_minimum: values.jenisPersediaan === 'non-fisik' ? 0 : values.stokMinimum,
-        status_stok: stockStatus,
-        status_stok_label: stockStatus === null ? null : STOCK_STATUS_LABELS[stockStatus],
-        jenis_persediaan: values.jenisPersediaan,
-        gambar_id: values.gambarFileName ? `sim-img-${Date.now()}` : null,
-        gambar_url: values.gambarPreviewUrl ?? null,
-        aktif: true,
-        dibuat_pada: nowIso,
-        diperbarui_pada: nowIso,
-      };
+      if (viewMode === 'edit' && selectedProduct) {
+        const updated = await updateProduct(selectedProduct.id, {
+          nama: values.nama,
+          id_kategori: values.kategoriId,
+          satuan: values.satuan,
+          harga_jual: values.hargaJual,
+          jenis_persediaan: values.jenisPersediaan,
+          stok_minimum: values.jenisPersediaan === 'non-fisik' ? 0 : values.stokMinimum,
+        });
 
-      setProducts((prev) => [newProduct, ...prev]);
+        setIsSubmitting(false);
+        setViewMode('detail');
+        await revalidateProductCachesSafely('Berhasil', `Perubahan produk "${updated.nama}" tersimpan.`);
+        return;
+      }
+    } catch (error) {
+      const apiError = normalizeApiError(error);
+      setFormServerError(apiError.message);
       setIsSubmitting(false);
-      setViewMode('list');
-      setToast({
-        type: 'success',
-        title: 'Berhasil',
-        message: 'Produk berhasil ditambahkan.',
-      });
-      return;
-    }
-
-    if (viewMode === 'edit' && selectedProduct) {
-      const nextMinStock = values.jenisPersediaan === 'non-fisik' ? 0 : values.stokMinimum;
-      const nextStatus = computeStockStatus(selectedProduct.jumlah_stok, nextMinStock, values.jenisPersediaan);
-
-      setProducts((prev) =>
-        prev.map((item) =>
-          item.id === selectedProduct.id
-            ? {
-                ...item,
-                nama: values.nama,
-                kategori: { id: category.id, nama: category.name },
-                satuan: values.satuan,
-                harga_jual: values.hargaJual,
-                jenis_persediaan: values.jenisPersediaan,
-                stok_minimum: nextMinStock,
-                status_stok: nextStatus,
-                status_stok_label: nextStatus === null ? null : STOCK_STATUS_LABELS[nextStatus],
-                diperbarui_pada: nowIso,
-              }
-            : item
-        )
-      );
-      setIsSubmitting(false);
-      setViewMode('detail');
-      setToast({
-        type: 'success',
-        title: 'Berhasil',
-        message: 'Perubahan produk tersimpan.',
-      });
       return;
     }
 
     setIsSubmitting(false);
-    setToast({
-      type: 'error',
-      title: 'Gagal',
-      message: 'Produk belum tersimpan. Coba lagi.',
-    });
   };
 
-  const handleConfirmDelete = () => {
-    if (!isOwner || !productToDelete) {
+  // Menjalankan soft delete produk pada backend (HTTP 204) atau state lokal saat DEV preview.
+  const handleConfirmDelete = async () => {
+    if (!isOwner || !productToDelete || isDeleting) {
+      return;
+    }
+
+    const target = productToDelete;
+
+    if (isPreviewMode) {
+      if (target.gambar_url && createdObjectUrlsRef.current.has(target.gambar_url)) {
+        URL.revokeObjectURL(target.gambar_url);
+        createdObjectUrlsRef.current.delete(target.gambar_url);
+      }
+
+      setDeletedPreviewIds((prev) => (prev.includes(target.id) ? prev : [...prev, target.id]));
+      setProductToDelete(null);
+
+      if (selectedProductId === target.id) {
+        setSelectedProductId(null);
+        setViewMode('list');
+      }
+
+      setToast({
+        type: 'success',
+        title: 'Berhasil',
+        message: 'Produk dihapus dari daftar.',
+      });
       return;
     }
 
     setIsDeleting(true);
-    const target = productToDelete;
+    setDeleteErrorMessage(null);
 
-    if (target.gambar_url && createdObjectUrlsRef.current.has(target.gambar_url)) {
-      URL.revokeObjectURL(target.gambar_url);
-      createdObjectUrlsRef.current.delete(target.gambar_url);
+    try {
+      await deleteProduct(target.id);
+    } catch (error) {
+      const apiError = normalizeApiError(error);
+      setDeleteErrorMessage(apiError.message);
+      setIsDeleting(false);
+      return;
     }
 
-    setDeletedProductIds((prev) => (prev.includes(target.id) ? prev : [...prev, target.id]));
     setIsDeleting(false);
+    setDeleteErrorMessage(null);
     setProductToDelete(null);
 
     if (selectedProductId === target.id) {
@@ -318,11 +519,7 @@ export function ProductPage({
       setViewMode('list');
     }
 
-    setToast({
-      type: 'success',
-      title: 'Berhasil',
-      message: 'Produk dihapus dari daftar.',
-    });
+    await revalidateProductCachesSafely('Berhasil', `Produk "${target.nama}" berhasil dihapus.`);
   };
 
   const handleNavSelect = (key: NavigationKey) => {
@@ -339,7 +536,7 @@ export function ProductPage({
 
     const selectedItem = NAVIGATION_ITEMS.find((item) => item.key === key);
     if (selectedItem) {
-      setNavNotice(`Menu "${selectedItem.label}" belum dihubungkan pada pratinjau Produk (Task 05).`);
+      setNavNotice(`Menu "${selectedItem.label}" belum dihubungkan pada pratinjau Produk.`);
     }
   };
 
@@ -382,19 +579,57 @@ export function ProductPage({
   };
 
   const renderContent = () => {
-    if (viewMode === 'detail' && selectedProduct) {
-      return (
-        <ProductDetailView
-          product={selectedProduct}
-          isOwner={isOwner}
-          onBack={() => {
-            setViewMode('list');
-            setSelectedProductId(null);
-          }}
-          onEdit={handleOpenEdit}
-          onDelete={handleOpenDeleteModal}
-        />
-      );
+    if (viewMode === 'detail') {
+      if (!isPreviewMode && isDetailLoading && !selectedProduct) {
+        return (
+          <div
+            role="status"
+            aria-live="polite"
+            className="rounded-dialog border border-border bg-surface p-8 text-center"
+          >
+            <p className="text-body font-semibold text-text-primary">Memuat detail produk…</p>
+          </div>
+        );
+      }
+
+      if (!isPreviewMode && detailError && !selectedProduct) {
+        return (
+          <div role="alert" className="rounded-dialog border border-stock-out/40 bg-surface p-8 text-center">
+            <h2 className="text-heading-3 text-text-primary">Detail produk gagal dimuat</h2>
+            <p className="mt-1 text-body text-text-secondary">{normalizeApiError(detailError).message}</p>
+            <div className="mt-5 flex flex-wrap justify-center gap-3">
+              <Button variant="secondary" onClick={() => void mutateDetail()}>
+                Coba lagi
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setViewMode('list');
+                  setSelectedProductId(null);
+                }}
+              >
+                Kembali ke daftar
+              </Button>
+            </div>
+          </div>
+        );
+      }
+
+      if (selectedProduct) {
+        return (
+          <ProductDetailView
+            product={selectedProduct}
+            isOwner={isOwner}
+            isPreviewMode={isPreviewMode}
+            onBack={() => {
+              setViewMode('list');
+              setSelectedProductId(null);
+            }}
+            onEdit={handleOpenEdit}
+            onDelete={handleOpenDeleteModal}
+          />
+        );
+      }
     }
 
     if (viewMode === 'add' && isOwner) {
@@ -404,7 +639,13 @@ export function ProductPage({
           mode="add"
           categories={categories}
           isSubmitting={isSubmitting}
-          onCancel={() => setViewMode('list')}
+          serverError={formServerError}
+          onClearServerError={() => setFormServerError(null)}
+          isPreviewMode={isPreviewMode}
+          onCancel={() => {
+            setFormServerError(null);
+            setViewMode('list');
+          }}
           onSubmit={handleFormSubmit}
         />
       );
@@ -418,22 +659,33 @@ export function ProductPage({
           categories={categories}
           initialProduct={selectedProduct}
           isSubmitting={isSubmitting}
-          onCancel={() => setViewMode('detail')}
+          serverError={formServerError}
+          onClearServerError={() => setFormServerError(null)}
+          isPreviewMode={isPreviewMode}
+          onCancel={() => {
+            setFormServerError(null);
+            setViewMode('detail');
+          }}
           onSubmit={handleFormSubmit}
         />
       );
     }
 
+    const listErrorMessage = listError
+      ? normalizeApiError(listError).message
+      : 'Terjadi kendala saat menampilkan data produk. Silakan coba lagi.';
+
     return (
       <div className="space-y-6">
-        {/* Header halaman daftar produk */}
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="text-heading-1 text-text-primary">Produk</h1>
-              <span className="inline-flex items-center rounded-control border border-accent/40 bg-accent/15 px-2.5 py-0.5 text-caption font-semibold text-text-primary">
-                DATA SIMULASI
-              </span>
+              {isPreviewMode && (
+                <span className="inline-flex items-center rounded-control border border-accent/40 bg-accent/15 px-2.5 py-0.5 text-caption font-semibold text-text-primary">
+                  DATA SIMULASI
+                </span>
+              )}
             </div>
             <p className="text-body text-text-secondary">
               {isOwner
@@ -452,7 +704,6 @@ export function ProductPage({
           )}
         </div>
 
-        {/* Bilah pencarian dan filter kategori & status stok */}
         <section
           aria-label="Pencarian dan filter produk"
           className="rounded-dialog border border-border bg-surface p-4 md:p-5"
@@ -467,7 +718,9 @@ export function ProductPage({
                 onChange={(event) => {
                   const nextValue = event.target.value;
                   setSearchInput(nextValue);
-                  setAppliedSearchQuery(nextValue);
+                  if (isPreviewMode) {
+                    setAppliedSearchQuery(nextValue);
+                  }
                 }}
                 placeholder="Cari nama produk..."
                 className="flex-1"
@@ -485,7 +738,7 @@ export function ProductPage({
                 name="categoryFilter"
                 label="Kategori"
                 value={selectedCategoryId}
-                onChange={(event) => setSelectedCategoryId(event.target.value)}
+                onChange={(event) => handleCategoryFilterChange(event.target.value)}
                 options={categoryFilterOptions}
                 placeholder="Semua kategori"
               />
@@ -501,7 +754,7 @@ export function ProductPage({
                   key={option.value}
                   type="button"
                   aria-pressed={isSelected}
-                  onClick={() => setSelectedStatusFilter(option.value)}
+                  onClick={() => handleStatusFilterChange(option.value)}
                   className={`inline-flex h-9 items-center rounded-control border px-3.5 text-label transition-colors cursor-pointer ${
                     isSelected
                       ? 'border-primary bg-primary text-surface'
@@ -515,29 +768,40 @@ export function ProductPage({
           </div>
         </section>
 
-        {/* Konten state daftar produk: loading, error, empty, not found, atau data */}
-        {listState === 'loading' ? (
+        {effectiveListState === 'loading' ? (
           <div
             role="status"
             aria-live="polite"
             className="rounded-dialog border border-border bg-surface p-8 text-center"
           >
             <p className="text-body font-semibold text-text-primary">Memuat produk…</p>
-            <p className="mt-1 text-caption text-text-secondary">Menyiapkan data simulasi produk warung.</p>
+            <p className="mt-1 text-caption text-text-secondary">
+              {isPreviewMode ? 'Menyiapkan data simulasi produk warung.' : 'Mengambil data produk dari server.'}
+            </p>
           </div>
-        ) : listState === 'error' ? (
+        ) : effectiveListState === 'error' ? (
           <div role="alert" className="rounded-dialog border border-stock-out/40 bg-surface p-8 text-center">
             <h2 className="text-heading-3 text-text-primary">Daftar produk gagal dimuat</h2>
-            <p className="mt-1 text-body text-text-secondary">
-              Terjadi kendala saat menampilkan data produk. Silakan coba lagi.
-            </p>
+            <p className="mt-1 text-body text-text-secondary">{listErrorMessage}</p>
             <div className="mt-5 flex justify-center">
               <Button variant="secondary" onClick={handleRetryLoad}>
                 Coba lagi
               </Button>
             </div>
           </div>
-        ) : activeProducts.length === 0 ? (
+        ) : displayedProducts.length === 0 && hasActiveFilter ? (
+          <div className="rounded-dialog border border-border bg-surface p-8 text-center">
+            <h2 className="text-heading-3 text-text-primary">Produk tidak ditemukan</h2>
+            <p className="mt-1 text-body text-text-secondary">
+              Tidak ada produk yang sesuai dengan kata kunci atau filter yang dipilih.
+            </p>
+            <div className="mt-5 flex justify-center">
+              <Button variant="secondary" onClick={handleResetFilters}>
+                Atur ulang filter
+              </Button>
+            </div>
+          </div>
+        ) : displayedProducts.length === 0 ? (
           <div className="rounded-dialog border border-border bg-surface p-8 text-center">
             <h2 className="text-heading-3 text-text-primary">Belum ada produk</h2>
             <p className="mt-1 text-body text-text-secondary">
@@ -556,23 +820,8 @@ export function ProductPage({
               </div>
             )}
           </div>
-        ) : filteredProducts.length === 0 ? (
-          <div className="rounded-dialog border border-border bg-surface p-8 text-center">
-            <h2 className="text-heading-3 text-text-primary">Produk tidak ditemukan</h2>
-            <p className="mt-1 text-body text-text-secondary">
-              Tidak ada produk yang sesuai dengan kata kunci atau filter yang dipilih.
-            </p>
-            {hasActiveFilter && (
-              <div className="mt-5 flex justify-center">
-                <Button variant="secondary" onClick={handleResetFilters}>
-                  Atur ulang filter
-                </Button>
-              </div>
-            )}
-          </div>
         ) : (
           <>
-            {/* Tabel Desktop (8 kolom sesuai desain Figma) */}
             <div className="hidden overflow-x-auto rounded-dialog border border-border bg-surface md:block">
               <table className="w-full border-collapse text-left">
                 <thead>
@@ -588,7 +837,7 @@ export function ProductPage({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border text-body text-text-primary">
-                  {filteredProducts.map((product) => {
+                  {displayedProducts.map((product) => {
                     const isTracked = product.jenis_persediaan === 'fisik';
                     const badge = getStockBadgeInfo(product);
 
@@ -615,9 +864,9 @@ export function ProductPage({
                               className="text-label font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary cursor-pointer"
                             >
                               <span className="inline-flex items-center gap-1.5">
-                              <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
-                              <span>Detail</span>
-                            </span>
+                                <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                <span>Detail</span>
+                              </span>
                             </button>
                             {isOwner && (
                               <>
@@ -627,9 +876,9 @@ export function ProductPage({
                                   className="text-label font-semibold text-text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary cursor-pointer"
                                 >
                                   <span className="inline-flex items-center gap-1.5">
-                                <Pencil className="h-4 w-4 shrink-0" aria-hidden="true" />
-                                <span>Edit</span>
-                              </span>
+                                    <Pencil className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                    <span>Edit</span>
+                                  </span>
                                 </button>
                                 <button
                                   type="button"
@@ -637,9 +886,9 @@ export function ProductPage({
                                   className="text-label font-semibold text-stock-out hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stock-out cursor-pointer"
                                 >
                                   <span className="inline-flex items-center gap-1.5">
-                                <Trash2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                                <span>Hapus</span>
-                              </span>
+                                    <Trash2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                    <span>Hapus</span>
+                                  </span>
                                 </button>
                               </>
                             )}
@@ -652,9 +901,8 @@ export function ProductPage({
               </table>
             </div>
 
-            {/* Kartu Produk Mobile */}
             <div className="space-y-3 md:hidden">
-              {filteredProducts.map((product) => {
+              {displayedProducts.map((product) => {
                 const isTracked = product.jenis_persediaan === 'fisik';
                 const badge = getStockBadgeInfo(product);
 
@@ -721,6 +969,40 @@ export function ProductPage({
                 );
               })}
             </div>
+
+            {paginationMeta && (
+              <nav
+                aria-label="Navigasi halaman produk"
+                className="flex flex-col items-center justify-between gap-3 rounded-dialog border border-border bg-surface px-4 py-3 sm:flex-row"
+              >
+                <p className="text-caption text-text-secondary">
+                  Halaman <span className="font-semibold text-text-primary">{paginationMeta.page}</span> dari{' '}
+                  <span className="font-semibold text-text-primary">{paginationMeta.totalPages}</span> · Total{' '}
+                  <span className="font-semibold text-text-primary">{paginationMeta.totalData}</span> produk
+                </p>
+
+                <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    disabled={paginationMeta.page <= 1}
+                    onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+                    className="flex-1 sm:flex-none"
+                  >
+                    Sebelumnya
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    disabled={paginationMeta.page >= paginationMeta.totalPages}
+                    onClick={() => setCurrentPage((prev) => Math.min(paginationMeta.totalPages, prev + 1))}
+                    className="flex-1 sm:flex-none"
+                  >
+                    Berikutnya
+                  </Button>
+                </div>
+              </nav>
+            )}
           </>
         )}
       </div>
@@ -762,6 +1044,7 @@ export function ProductPage({
         <ProductDeleteModal
           isOpen={Boolean(productToDelete)}
           product={productToDelete}
+          errorMessage={deleteErrorMessage}
           isDeleting={isDeleting}
           onClose={handleCloseDeleteModal}
           onConfirm={handleConfirmDelete}

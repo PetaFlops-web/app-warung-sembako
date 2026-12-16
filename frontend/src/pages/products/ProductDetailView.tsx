@@ -2,20 +2,30 @@ import { ArrowLeft, Pencil, Trash2 } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import type { ProductItem } from '../../types/product';
 import { formatRupiah } from '../../utils/format';
+import { resolveAssetUrl } from '../../utils/asset';
 import { formatStockQuantity, getStockBadgeInfo } from '../../utils/stock';
 
 export interface ProductDetailViewProps {
   product: ProductItem;
   isOwner: boolean;
+  isPreviewMode?: boolean;
   onBack: () => void;
   onEdit: (product: ProductItem) => void;
   onDelete: (product: ProductItem) => void;
 }
 
 // Tampilan detail produk responsif untuk OWNER dan KEEPER sesuai desain Figma.
-export function ProductDetailView({ product, isOwner, onBack, onEdit, onDelete }: ProductDetailViewProps) {
+export function ProductDetailView({
+  product,
+  isOwner,
+  isPreviewMode = false,
+  onBack,
+  onEdit,
+  onDelete,
+}: ProductDetailViewProps) {
   const isTracked = product.jenis_persediaan === 'fisik';
   const stockBadge = getStockBadgeInfo(product);
+  const resolvedImageUrl = resolveAssetUrl(product.gambar_url);
 
   return (
     <div className="space-y-6">
@@ -42,9 +52,11 @@ export function ProductDetailView({ product, isOwner, onBack, onEdit, onDelete }
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="text-heading-1 text-text-primary">{product.nama}</h1>
-            <span className="inline-flex items-center rounded-control border border-accent/40 bg-accent/15 px-2.5 py-0.5 text-caption font-semibold text-text-primary">
-              DATA SIMULASI
-            </span>
+            {isPreviewMode && (
+              <span className="inline-flex items-center rounded-control border border-accent/40 bg-accent/15 px-2.5 py-0.5 text-caption font-semibold text-text-primary">
+                DATA SIMULASI
+              </span>
+            )}
           </div>
           <p className="text-body text-text-secondary">Informasi produk dan status persediaan saat ini.</p>
         </div>
@@ -71,8 +83,8 @@ export function ProductDetailView({ product, isOwner, onBack, onEdit, onDelete }
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="rounded-dialog border border-border bg-surface p-6 lg:col-span-4">
           <div className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-control border border-border bg-background">
-            {product.gambar_url ? (
-              <img src={product.gambar_url} alt={product.nama} className="h-full w-full object-cover" />
+            {resolvedImageUrl ? (
+              <img src={resolvedImageUrl} alt={product.nama} className="h-full w-full object-cover" />
             ) : (
               <div className="flex flex-col items-center gap-2 p-6 text-center text-text-secondary">
                 <svg
@@ -95,7 +107,13 @@ export function ProductDetailView({ product, isOwner, onBack, onEdit, onDelete }
           </div>
 
           <p className="mt-3 text-caption text-text-secondary">
-            {product.gambar_url ? 'Pratinjau gambar lokal · data simulasi' : 'Gambar ilustrasi · data simulasi'}
+            {isPreviewMode
+              ? product.gambar_url
+                ? 'Pratinjau gambar lokal · data simulasi'
+                : 'Gambar ilustrasi · data simulasi'
+              : resolvedImageUrl
+                ? 'Gambar produk'
+                : 'Belum ada gambar produk'}
           </p>
 
           <div className="mt-4 flex flex-wrap items-center gap-2">

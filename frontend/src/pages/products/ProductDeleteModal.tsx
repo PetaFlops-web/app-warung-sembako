@@ -6,6 +6,7 @@ import type { ProductItem } from '../../types/product';
 export interface ProductDeleteModalProps {
   isOpen: boolean;
   product: ProductItem | null;
+  errorMessage?: string | null;
   isDeleting?: boolean;
   onClose: () => void;
   onConfirm: () => void;
@@ -18,6 +19,7 @@ const FOCUSABLE_SELECTOR =
 export function ProductDeleteModal({
   isOpen,
   product,
+  errorMessage = null,
   isDeleting = false,
   onClose,
   onConfirm,
@@ -127,6 +129,15 @@ export function ProductDeleteModal({
           <span className="font-semibold text-text-primary">{product.nama}</span> akan dinonaktifkan dan tidak lagi muncul
           di daftar produk (soft delete). Data produk dan riwayat stok tetap tersimpan.
         </p>
+
+        {errorMessage && (
+          <div
+            role="alert"
+            className="mt-4 rounded-control border border-feedback-danger/30 bg-feedback-danger-bg px-3.5 py-2.5 text-body text-feedback-danger"
+          >
+            {errorMessage}
+          </div>
+        )}
 
         <div className="mt-6 flex flex-col-reverse gap-3 md:flex-row md:justify-end">
           <button

@@ -5,6 +5,7 @@ import { SelectField } from '../../components/ui/SelectField';
 import { TextField } from '../../components/ui/TextField';
 import type { CategoryItem } from '../../types/category';
 import type { InventoryType, ProductItem } from '../../types/product';
+import { resolveAssetUrl } from '../../utils/asset';
 import { hasAtMostThreeDecimals } from '../../utils/stock';
 
 export type ProductFormMode = 'add' | 'edit';
@@ -17,6 +18,7 @@ export interface ProductFormSubmitValues {
   jenisPersediaan: InventoryType;
   stokMinimum: number;
   stokAwal?: number;
+  gambarFile?: File | null;
   gambarFileName?: string | null;
   gambarPreviewUrl?: string | null;
 }
@@ -26,6 +28,9 @@ export interface ProductFormViewProps {
   categories: readonly CategoryItem[];
   initialProduct?: ProductItem | null;
   isSubmitting?: boolean;
+  serverError?: string | null;
+  onClearServerError?: () => void;
+  isPreviewMode?: boolean;
   onCancel: () => void;
   onSubmit: (values: ProductFormSubmitValues) => void;
 }
@@ -57,6 +62,9 @@ export function ProductFormView({
   categories,
   initialProduct = null,
   isSubmitting = false,
+  serverError = null,
+  onClearServerError,
+  isPreviewMode = false,
   onCancel,
   onSubmit,
 }: ProductFormViewProps) {
@@ -100,6 +108,9 @@ export function ProductFormView({
   const clearFieldError = (field: keyof FormErrors) => {
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: undefined }));
+    }
+    if (serverError) {
+      onClearServerError?.();
     }
   };
 
@@ -247,6 +258,7 @@ export function ProductFormView({
         jenisPersediaan,
         stokMinimum: parsedStokMinimum,
         stokAwal: isEdit ? undefined : (parsedStokAwal ?? 0),
+        gambarFile: isEdit ? undefined : selectedFile,
         gambarFileName: isEdit ? undefined : selectedFileName,
         gambarPreviewUrl: isEdit ? undefined : previewUrl,
       },
@@ -264,12 +276,15 @@ export function ProductFormView({
       return;
     }
 
-    // Menyerahkan kepemilikan preview object URL ke state parent agar tidak direvoke saat form unmount.
-    unsavedPreviewUrlRef.current = null;
+    // Pada mode preview, serahkan kepemilikan object URL ke parent agar preview tetap tampil.
+    if (isPreviewMode) {
+      unsavedPreviewUrlRef.current = null;
+    }
     onSubmit(result.parsed);
   };
 
   const hasErrorBanner = Object.values(errors).some(Boolean);
+  const existingImageUrl = isEdit ? resolveAssetUrl(initialProduct?.gambar_url) : null;
   const categoryOptions = categories.map((cat) => ({
     value: cat.id,
     label: cat.name,
@@ -297,16 +312,29 @@ export function ProductFormView({
       <div className="space-y-1.5">
         <div className="flex flex-wrap items-center gap-2.5">
           <h1 className="text-heading-1 text-text-primary">{isEdit ? 'Edit produk' : 'Tambah produk'}</h1>
-          <span className="inline-flex items-center rounded-control border border-accent/40 bg-accent/15 px-2.5 py-0.5 text-caption font-semibold text-text-primary">
-            DATA SIMULASI
-          </span>
+          {isPreviewMode && (
+            <span className="inline-flex items-center rounded-control border border-accent/40 bg-accent/15 px-2.5 py-0.5 text-caption font-semibold text-text-primary">
+              DATA SIMULASI
+            </span>
+          )}
         </div>
         <p className="text-body text-text-secondary">
           {isEdit && initialProduct
             ? `Perbarui informasi ${initialProduct.nama}. Jumlah stok hanya diubah melalui Pergerakan Stok.`
-            : 'Tambahkan produk baru ke daftar simulasi lokal.'}
+            : isPreviewMode
+              ? 'Tambahkan produk baru ke daftar simulasi lokal.'
+              : 'Tambahkan produk baru ke daftar produk warung.'}
         </p>
       </div>
+
+      {serverError && (
+        <div
+          role="alert"
+          className="rounded-control border border-feedback-danger/30 bg-feedback-danger-bg px-4 py-3 text-body font-medium text-feedback-danger"
+        >
+          {serverError}
+        </div>
+      )}
 
       {hasErrorBanner && (
         <div
@@ -439,6 +467,28 @@ export function ProductFormView({
               error={errors.stokAwal}
               disabled={isSubmitting || isNotTracked}
             />
+          )}
+
+          {isEdit && (
+            <div className="flex flex-col gap-2 md:col-span-2">
+              <p className="text-label text-text-primary">Gambar produk saat ini (hanya baca)</p>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-control border border-border bg-background">
+                  {existingImageUrl ? (
+                    <img
+                      src={existingImageUrl}
+                      alt={initialProduct?.nama ?? 'Gambar produk'}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <span className="px-2 text-center text-caption text-text-secondary">Tidak ada gambar</span>
+                  )}
+                </div>
+                <p className="text-caption text-text-secondary">
+                  Penggantian gambar belum didukung pada mode edit produk.
+                </p>
+              </div>
+            </div>
           )}
 
           {!isEdit && (
