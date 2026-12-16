@@ -2,10 +2,7 @@ services:
   backend:
     build:
       context: ./backend
-    env_file: ./backend/.env        
-    volumes:
-      # gambar masih di disk VPS; hapus volume ini setelah pindah ke object storage
-      - uploads:/app/src/uploads
+    env_file: ./backend/.env
     expose:
       - "3000"
     healthcheck:
@@ -20,6 +17,3 @@ services:
     depends_on:
       backend:
         condition: service_healthy
-
-volumes:
-  uploads:
