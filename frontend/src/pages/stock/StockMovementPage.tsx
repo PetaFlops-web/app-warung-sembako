@@ -592,6 +592,7 @@ export function StockMovementPage({
               <table className="w-full border-collapse text-left">
                 <thead>
                   <tr className="border-b border-border text-caption text-text-secondary">
+                    <th scope="col" className="w-12 px-4 py-3 font-medium">No.</th>
                     <th scope="col" className="px-4 py-3 font-medium">Waktu</th>
                     <th scope="col" className="px-4 py-3 font-medium">Produk</th>
                     <th scope="col" className="px-4 py-3 font-medium">Jenis</th>
@@ -602,8 +603,15 @@ export function StockMovementPage({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
-                  {displayedMovements.map((item) => (
+                  {displayedMovements.map((item, index) => {
+                    const rowNumber =
+                      (paginationMeta ? (paginationMeta.page - 1) * paginationMeta.limit : 0) + index + 1;
+
+                    return (
                     <tr key={item.id} className="h-table-row">
+                      <td className="w-12 px-4 py-3 text-body text-text-muted tabular-nums">
+                        {rowNumber}
+                      </td>
                       <td className="px-4 py-3 text-caption text-text-secondary whitespace-nowrap">
                         {formatMovementDate(item.dibuat_pada)}
                       </td>
@@ -631,17 +639,27 @@ export function StockMovementPage({
                         {item.catatan ?? '—'}
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
 
             <ul className="space-y-3 md:hidden">
-              {displayedMovements.map((item) => (
+              {displayedMovements.map((item, index) => {
+                const rowNumber =
+                  (paginationMeta ? (paginationMeta.page - 1) * paginationMeta.limit : 0) + index + 1;
+
+                return (
                 <li key={item.id} className="rounded-dialog border border-border bg-surface p-4 space-y-2.5">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="text-body font-semibold text-text-primary">{item.produk.nama}</p>
+                      <p className="text-body font-semibold text-text-primary">
+                        <span className="mr-1.5 text-caption font-normal text-text-muted tabular-nums">
+                          #{rowNumber}
+                        </span>
+                        {item.produk.nama}
+                      </p>
                       <p className="text-caption text-text-secondary">{formatMovementDate(item.dibuat_pada)}</p>
                     </div>
                     <span
@@ -672,7 +690,8 @@ export function StockMovementPage({
                     {item.catatan && <p>Catatan: {item.catatan}</p>}
                   </div>
                 </li>
-              ))}
+                );
+              })}
             </ul>
 
             {paginationMeta && (

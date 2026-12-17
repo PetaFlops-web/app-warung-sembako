@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Package } from 'lucide-react';
 import { normalizeApiError } from '../../api/client';
 import { Button } from '../../components/ui/Button';
 import { TextField } from '../../components/ui/TextField';
@@ -83,18 +84,45 @@ export function LoginPage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-8 text-text-primary sm:px-6">
-      <div className="flex w-full max-w-[420px] flex-col gap-6">
-        <header className="flex flex-col items-start gap-2">
-          <div>
-            <h1 className="text-heading-page text-text-primary">
-              Warung Sembako Mbak Hesti
-            </h1>
-            <p className="mt-1 text-body text-text-secondary">
-              Pengelolaan stok dan daftar restock barang
-            </p>
+    <main className="flex min-h-screen bg-background text-text-primary">
+      <aside
+        aria-label="Identitas aplikasi"
+        className="hidden min-[1025px]:flex min-[1025px]:w-[44%] flex-col justify-between bg-primary p-12 text-surface"
+      >
+        <div className="space-y-4">
+          <p className="text-caption font-semibold uppercase tracking-wider text-surface/80">
+            STOK &amp; RESTOCK
+          </p>
+          <h1 className="text-display text-surface">
+            Warung Sembako Mbak Hesti
+          </h1>
+          <p className="max-w-md text-body-large text-surface/90">
+            Stok yang rapi. Restock yang lebih terencana.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-4 border-t border-surface/20 pt-6">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-large bg-surface/15 text-surface">
+            <Package className="h-6 w-6" aria-hidden="true" />
           </div>
-        </header>
+          <p className="text-body text-surface/85">
+            Pantau stok produk harian dan daftar barang yang perlu segera diisi ulang.
+          </p>
+        </div>
+      </aside>
+
+      <div className="flex flex-1 items-center justify-center px-4 py-8 sm:px-6 min-[1025px]:w-[56%] min-[1025px]:px-12">
+        <div className="flex w-full max-w-[420px] flex-col gap-6">
+          <header className="flex flex-col items-start gap-2 min-[1025px]:hidden">
+            <div>
+              <h1 className="text-heading-page text-text-primary">
+                Warung Sembako Mbak Hesti
+              </h1>
+              <p className="mt-1 text-body text-text-secondary">
+                Pengelolaan stok dan daftar restock barang
+              </p>
+            </div>
+          </header>
 
         <section
           aria-labelledby="login-heading"
@@ -178,6 +206,7 @@ export function LoginPage() {
             </p>
           </footer>
         </section>
+        </div>
       </div>
     </main>
   );

@@ -379,6 +379,9 @@ export function RestockListPage({
               <table className="w-full border-collapse text-left">
                 <thead>
                   <tr className="border-b border-border bg-surface-subtle text-caption font-semibold text-text-secondary">
+                    <th scope="col" className="w-12 px-4 py-3">
+                      No.
+                    </th>
                     <th scope="col" className="px-4 py-3">
                       Nama Produk
                     </th>
@@ -408,12 +411,15 @@ export function RestockListPage({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border text-body text-text-primary">
-                  {displayedItems.map((item) => {
+                  {displayedItems.map((item, index) => {
+                    const rowNumber =
+                      (paginationMeta ? (paginationMeta.page - 1) * paginationMeta.limit : 0) + index + 1;
                     const isOut = item.status_stok_kode === 'OUT_OF_STOCK';
                     const supplierLabel = item.pemasok && item.pemasok.trim().length > 0 ? item.pemasok : '—';
 
                     return (
                       <tr key={item.id_produk} className="h-table-row">
+                        <td className="w-12 px-4 py-3 text-text-muted tabular-nums">{rowNumber}</td>
                         <td className="px-4 py-3 font-semibold">{item.nama}</td>
                         <td className="px-4 py-3 text-text-secondary">{item.kategori.nama}</td>
                         <td className="px-4 py-3 text-text-secondary">{supplierLabel}</td>
@@ -455,7 +461,9 @@ export function RestockListPage({
             </div>
 
             <ul className="space-y-3 md:hidden">
-              {displayedItems.map((item) => {
+              {displayedItems.map((item, index) => {
+                const rowNumber =
+                  (paginationMeta ? (paginationMeta.page - 1) * paginationMeta.limit : 0) + index + 1;
                 const isOut = item.status_stok_kode === 'OUT_OF_STOCK';
                 const supplierLabel = item.pemasok && item.pemasok.trim().length > 0 ? item.pemasok : '—';
 
@@ -463,7 +471,12 @@ export function RestockListPage({
                   <li key={item.id_produk} className="rounded-dialog border border-border bg-surface p-4">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <h2 className="truncate text-body-large font-semibold text-text-primary">{item.nama}</h2>
+                        <h2 className="truncate text-body-large font-semibold text-text-primary">
+                          <span className="mr-1.5 text-caption font-normal text-text-muted tabular-nums">
+                            #{rowNumber}
+                          </span>
+                          {item.nama}
+                        </h2>
                         <p className="text-caption text-text-secondary">{item.kategori.nama}</p>
                       </div>
                       <span

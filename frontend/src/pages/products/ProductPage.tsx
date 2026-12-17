@@ -847,6 +847,7 @@ export function ProductPage({
               <table className="w-full border-collapse text-left">
                 <thead>
                   <tr className="border-b border-border bg-background/60 text-caption font-semibold text-text-secondary">
+                    <th scope="col" className="w-12 px-4 py-3">No.</th>
                     <th className="px-4 py-3">Produk</th>
                     <th className="px-4 py-3">Kategori</th>
                     <th className="px-4 py-3">Satuan</th>
@@ -858,12 +859,14 @@ export function ProductPage({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border text-body text-text-primary">
-                  {displayedProducts.map((product) => {
+                  {displayedProducts.map((product, index) => {
+                    const rowNumber = (paginationMeta ? (paginationMeta.page - 1) * paginationMeta.limit : 0) + index + 1;
                     const isTracked = product.jenis_persediaan === 'fisik';
                     const badge = getStockBadgeInfo(product);
 
                     return (
                       <tr key={product.id} className="h-table-row transition-colors hover:bg-background/40">
+                        <td className="w-12 px-4 py-3 text-text-muted tabular-nums">{rowNumber}</td>
                         <td className="px-4 py-3 font-semibold text-text-primary">{product.nama}</td>
                         <td className="px-4 py-3 text-text-secondary">{product.kategori.nama}</td>
                         <td className="px-4 py-3 text-text-secondary">{product.satuan}</td>
@@ -923,7 +926,8 @@ export function ProductPage({
             </div>
 
             <div className="space-y-3 md:hidden">
-              {displayedProducts.map((product) => {
+              {displayedProducts.map((product, index) => {
+                const rowNumber = (paginationMeta ? (paginationMeta.page - 1) * paginationMeta.limit : 0) + index + 1;
                 const isTracked = product.jenis_persediaan === 'fisik';
                 const badge = getStockBadgeInfo(product);
 
@@ -931,7 +935,12 @@ export function ProductPage({
                   <article key={product.id} className="rounded-dialog border border-border bg-surface p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <h2 className="text-body-large font-semibold text-text-primary">{product.nama}</h2>
+                        <h2 className="text-body-large font-semibold text-text-primary">
+                          <span className="mr-1.5 text-caption font-normal text-text-muted tabular-nums">
+                            #{rowNumber}
+                          </span>
+                          {product.nama}
+                        </h2>
                         <p className="text-caption text-text-secondary">
                           {product.kategori.nama} · {product.satuan}
                         </p>

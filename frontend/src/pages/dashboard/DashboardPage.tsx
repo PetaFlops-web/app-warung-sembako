@@ -408,6 +408,9 @@ export function DashboardPage({ userRole, userName, isPreviewMode = false }: Das
               <table className="w-full border-collapse text-left">
                 <thead>
                   <tr className="border-b border-border text-caption text-text-secondary">
+                    <th scope="col" className="w-12 px-4 py-3 font-medium">
+                      No.
+                    </th>
                     <th scope="col" className="px-6 py-3 font-medium">
                       Produk
                     </th>
@@ -426,12 +429,15 @@ export function DashboardPage({ userRole, userName, isPreviewMode = false }: Das
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
-                  {restockItems.map((item) => {
+                  {restockItems.map((item, index) => {
                     const badge = getStatusBadgeStyle(item.status);
                     const StatusIcon = badge.Icon;
 
                     return (
                       <tr key={item.id} className="h-table-row">
+                        <td className="w-12 px-4 py-3 text-body text-text-muted tabular-nums">
+                          {index + 1}
+                        </td>
                         <td className="px-6 py-3">
                           <p className="text-body font-semibold text-text-primary">{item.name}</p>
                           <p className="text-caption text-text-muted">{item.subtitle}</p>
@@ -463,7 +469,7 @@ export function DashboardPage({ userRole, userName, isPreviewMode = false }: Das
             </div>
 
             <ul className="space-y-3 md:hidden">
-              {restockItems.map((item) => {
+              {restockItems.map((item, index) => {
                 const badge = getStatusBadgeStyle(item.status);
                 const StatusIcon = badge.Icon;
 
@@ -473,7 +479,12 @@ export function DashboardPage({ userRole, userName, isPreviewMode = false }: Das
                     className="flex items-center justify-between gap-3 rounded-dialog border border-border bg-surface p-4"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-body font-semibold text-text-primary">{item.name}</p>
+                      <p className="truncate text-body font-semibold text-text-primary">
+                        <span className="mr-1.5 text-caption font-normal text-text-muted tabular-nums">
+                          #{index + 1}
+                        </span>
+                        {item.name}
+                      </p>
                       <p className="mt-0.5 text-caption text-text-secondary">
                         {formatStockQuantity(item.stock)} {item.unit} · Min. {formatStockQuantity(item.minStock)}{" "}
                         {item.unit}

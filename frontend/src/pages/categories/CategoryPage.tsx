@@ -315,6 +315,9 @@ export function CategoryPage({ userRole, userName, onNavSelect }: CategoryPagePr
               <table className="w-full border-collapse text-left">
                 <thead>
                   <tr className="border-b border-border text-caption text-text-secondary">
+                    <th scope="col" className="w-12 px-4 py-3 font-medium">
+                      No.
+                    </th>
                     <th scope="col" className="px-6 py-3 font-medium">
                       Nama Kategori
                     </th>
@@ -326,8 +329,9 @@ export function CategoryPage({ userRole, userName, onNavSelect }: CategoryPagePr
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
-                  {categories.map((category) => (
+                  {categories.map((category, index) => (
                     <tr key={category.id} className="h-table-row">
+                      <td className="w-12 px-4 py-3 text-body text-text-muted tabular-nums">{index + 1}</td>
                       <td className="px-6 py-3 text-body text-text-primary">{category.name}</td>
                       {isOwner && (
                         <td className="px-6 py-3 text-right">
@@ -354,9 +358,12 @@ export function CategoryPage({ userRole, userName, onNavSelect }: CategoryPagePr
             </div>
 
             <ul className="divide-y divide-border rounded-dialog border border-border bg-surface md:hidden">
-              {categories.map((category) => (
+              {categories.map((category, index) => (
                 <li key={category.id} className="flex min-h-table-row items-center justify-between gap-3 px-4 py-3">
-                  <span className="min-w-0 truncate text-body text-text-primary">{category.name}</span>
+                  <span className="min-w-0 truncate text-body text-text-primary">
+                    <span className="mr-1.5 text-caption text-text-muted tabular-nums">#{index + 1}</span>
+                    {category.name}
+                  </span>
                   {isOwner && (
                     <div className="flex shrink-0 items-center gap-2">
                       <Button
