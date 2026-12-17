@@ -9,6 +9,7 @@ import type {
   StockMovementListResult,
   StockMovementRecord,
   StockMovementType,
+  StockSummary,
 } from '../types/stock';
 
 // Bentuk DTO pergerakan stok yang dikembalikan oleh backend.
@@ -134,6 +135,28 @@ export async function createStockMovement(
   }
 }
 
+// Bentuk respons GET /api/stock/summary.
+interface StockSummaryResponseDto {
+  ringkasan_stok: StockSummary;
+}
+
+// Mengambil ringkasan kondisi stok warung dari GET /api/stock/summary.
+export async function getStockSummary(): Promise<StockSummary> {
+  try {
+    const response = await apiClient.get<StockSummaryResponseDto>('/stock/summary');
+    const summary = response.data.ringkasan_stok;
+
+    return {
+      total_produk: summary.total_produk,
+      jumlah_normal: summary.jumlah_normal,
+      jumlah_stok_rendah: summary.jumlah_stok_rendah,
+      jumlah_stok_habis: summary.jumlah_stok_habis,
+      waktu_dibuat: summary.waktu_dibuat,
+    };
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
 // Mencatat penyesuaian stok akhir melalui POST /api/stock-adjustments (khusus peran OWNER).
 export async function createStockAdjustment(
   input: CreateStockAdjustmentInput,

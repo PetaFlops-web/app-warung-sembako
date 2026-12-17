@@ -64,3 +64,12 @@ export interface CreateStockAdjustmentInput {
   jumlah_baru: number;
   alasan: string;
 }
+
+// Ringkasan kondisi stok warung dari GET /api/stock/summary.
+export interface StockSummary {
+  total_produk: number;
+  jumlah_normal: number;
+  jumlah_stok_rendah: number;
+  jumlah_stok_habis: number;
+  waktu_dibuat: string;
+}

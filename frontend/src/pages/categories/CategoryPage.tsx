@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import useSWR from 'swr';
+import useSWR, { useSWRConfig } from 'swr';
 import { Pencil, Plus, Trash2, X } from 'lucide-react';
 import { normalizeApiError } from '../../api/client';
 import { ApplicationLayout } from '../../components/layout/ApplicationLayout';
@@ -28,6 +28,7 @@ export interface CategoryPageProps {
 
 // Halaman pengelolaan kategori produk yang terhubung ke backend melalui SWR dan Category Service.
 export function CategoryPage({ userRole, userName, onNavSelect }: CategoryPageProps) {
+  const { mutate: globalMutate } = useSWRConfig();
   const { data, error, isLoading, mutate } = useSWR(CATEGORY_SWR_KEY, () =>
     getCategories(CATEGORY_LIST_PARAMS),
   );
@@ -112,6 +113,13 @@ export function CategoryPage({ userRole, userName, onNavSelect }: CategoryPagePr
   const revalidateCategoriesSafely = async (successText: string) => {
     try {
       await mutate();
+      await globalMutate(
+        (key) =>
+          Array.isArray(key) &&
+          (key[0] === 'products' || key[0] === 'product' || key[0] === 'restock-list'),
+        undefined,
+        { revalidate: true },
+      );
       setFeedbackMessage(successText);
     } catch {
       setFeedbackMessage(`${successText} Daftar kategori belum dapat disegarkan ulang.`);

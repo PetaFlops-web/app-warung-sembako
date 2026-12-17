@@ -181,7 +181,11 @@ export function StockMovementPage({
       await globalMutate(
         (key) =>
           Array.isArray(key) &&
-          (key[0] === 'stock-movements' || key[0] === 'products' || key[0] === 'product'),
+          (key[0] === 'stock-movements' ||
+            key[0] === 'stock-summary' ||
+            key[0] === 'products' ||
+            key[0] === 'product' ||
+            key[0] === 'restock-list'),
         undefined,
         { revalidate: true }
       );

@@ -120,7 +120,7 @@ function App() {
             activeNavKey="dashboard"
             onNavSelect={() => {}}
           >
-            <DashboardPage userRole={devPreview.role} userName={devPreview.userName} />
+            <DashboardPage userRole={devPreview.role} userName={devPreview.userName} isPreviewMode />
           </ApplicationLayout>
         );
       case 'categories':
