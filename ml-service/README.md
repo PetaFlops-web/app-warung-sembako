@@ -1,10 +1,235 @@
-Warung Sembako Mbak Hesti masih memantau persediaan secara manual, yaitu dengan memeriksa barang satu per satu di rak atau tempat penyimpanan, lalu mencatat barang yang menipis atau habis pada daftar belanja manual. Karena jenis barang yang dijual cukup banyak, proses ini memakan waktu dan berisiko membuat barang yang perlu dibeli ulang terlewat. Selain itu, informasi stok belum tersimpan secara terstruktur, sehingga pemilik dan anggota keluarga yang membantu menjaga warung tidak dapat memeriksa persediaan melalui satu sistem yang sama.
+# Warung Sembako ML Service
 
-Permasalahan yang Diselesaikan oleh Model
+FastAPI service that classifies physical products into stock-risk clusters. It is
+a separate HTTP service from the Warung Sembako backend and frontend.
 
-Model yang dikembangkan pada bagian AI Engineering bertujuan mendukung pengelolaan stok dengan dua komponen:
+The clustering result is supporting information about the current stock position.
+It is **not** a prediction of demand or the time until a product runs out.
 
-1. Model Clustering Profil Persediaan. Pemilik warung kesulitan memahami karakteristik persediaan dari banyak produk sekaligus, misalnya produk mana yang stoknya cenderung aman, sering mendekati batas minimum, atau sering habis. Model unsupervised learning ini mengelompokkan produk berdasarkan karakteristik data persediaan (jumlah stok, batas minimum, rasio stok terhadap batas minimum, dan kategori produk) sehingga pemilik mendapat gambaran kelompok produk yang perlu mendapat perhatian lebih. Hasil clustering berfungsi sebagai informasi pendukung, bukan prediksi pasti kehabisan stok, dan tidak menggantikan status stok maupun daftar restock berbasis aturan.
-2. AI Assistant berbasis Gemini API. Pemilik dan penjaga warung membutuhkan cara yang cepat untuk mengetahui kondisi stok tanpa membuka banyak halaman atau memeriksa rak secara langsung. AI Assistant memungkinkan pengguna bertanya dengan bahasa sehari-hari, misalnya "stok gula tinggal berapa?" atau "barang apa saja yang harus direstock?", lalu mengubah pertanyaan tersebut menjadi intent dan parameter terstruktur. Seluruh jawaban faktual diambil dari database melalui backend (bukan dikarang oleh model), sehingga informasi yang disampaikan tetap sesuai dengan data stok aktual.
+## Structure
 
-Dengan solusi ini, diharapkan proses pemeriksaan persediaan menjadi lebih cepat, informasi stok lebih mudah diakses oleh semua pengguna, dan risiko barang terlewat saat menyusun daftar restock dapat berkurang.
+```text
+ml-service/
+├── app/
+│   ├── config.py
+│   ├── main.py
+│   ├── routes/
+│   ├── schemas/
+│   └── services/
+├── models/
+│   ├── clustering_metadata.json
+│   └── clustering_model.pkl
+├── tests/
+├── Dockerfile
+├── requirements.txt
+└── requirements-dev.txt
+```
+
+`app/main.py` creates the FastAPI application and loads the model once during
+application startup. The predictor uses the serialized preprocessing pipeline
+and K-Means estimator without fitting during inference. `models/` contains the
+versioned model bundle and its metadata; paths are derived from this service
+directory, not the process working directory.
+
+## Local setup
+
+Use Python 3.12:
+
+```powershell
+cd ml-service
+py -3.12 -m venv .venv-py312
+.\.venv-py312\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+For tests and API integration tests:
+
+```powershell
+python -m pip install -r requirements-dev.txt
+python -m pip check
+python -m pytest
+```
+
+Run the API from the `ml-service` directory:
+
+```powershell
+python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+Interactive OpenAPI documentation is available at `http://localhost:8000/docs`;
+ReDoc is at `http://localhost:8000/redoc`.
+
+## Configuration
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `PORT` | `8000` | HTTP port used by the container command. |
+| `CLUSTERING_MODEL_PATH` | `models/clustering_model.pkl` under this service | Optional model path. Relative values resolve from the service directory. |
+| `CLUSTERING_METADATA_PATH` | `models/clustering_metadata.json` under this service | Optional metadata path. Relative values resolve from the service directory. |
+| `ML_API_KEY` | unset | If set, clustering endpoints require the matching `X-API-Key` header. |
+
+`/` and `/health` are intended for service discovery and health checks. The
+clustering router has optional API-key protection; configure the same key in
+the backend and service when the deployment requires it.
+
+## HTTP API
+
+All responses use JSON. Input validation and stock-domain errors return HTTP
+`400` with the backend-compatible shape:
+
+```json
+{
+  "status": "error",
+  "code": "BAD_REQUEST",
+  "errors": [{"jumlah_stok": "'jumlah_stok' tidak boleh negatif"}]
+}
+```
+
+When `ML_API_KEY` is configured, a missing or incorrect key returns `401`.
+
+### `GET /`
+
+Returns service/version information, `model_loaded`, and links to the API
+routes.
+
+### `GET /health`
+
+Returns `status`, loaded model version, input features, and cluster mapping.
+Startup fails if either the model or its required metadata cannot be loaded.
+
+### `GET /api/v1/clustering/status`
+
+Returns the algorithm, readiness, model version, and number of clusters.
+
+### `GET /api/v1/clustering/model-info`
+
+Returns the model name/version, input and engineered features, cluster mapping,
+recommendations, distance thresholds, and training metadata.
+
+### `POST /api/v1/clustering/predict`
+
+Request:
+
+```json
+{
+  "product_id": "sku-001",
+  "jumlah_stok": 4,
+  "batas_minimum": 10,
+  "jenis_pengelolaan": "fisik"
+}
+```
+
+Physical products require finite `jumlah_stok >= 0` and finite
+`batas_minimum > 0`. Inference derives `rasio_stok_minimum` and `selisih_stok`
+and applies the fitted preprocessor and K-Means model.
+
+Example response:
+
+```json
+{
+  "product_id": "sku-001",
+  "cluster_id": 2,
+  "risk_category": "Kritis",
+  "recommendation": "Stok di bawah batas minimum. Prioritaskan restock segera.",
+  "features": {
+    "rasio_stok_minimum": 0.4,
+    "selisih_stok": -6.0
+  },
+  "distance_to_centroid": 0.039,
+  "outside_training_range": false,
+  "model_version": "1.0.0"
+}
+```
+
+For non-physical products, send `jenis_pengelolaan: "non_fisik"`. They return
+`risk_category: "Tidak Berlaku"` with null cluster/features/distance and do not
+require stock values. `jenis_pengelolaan` accepts only `fisik` or `non_fisik`.
+
+### `POST /api/v1/clustering/predict-batch`
+
+Request:
+
+```json
+{
+  "products": [
+    {
+      "product_id": "sku-001",
+      "jumlah_stok": 4,
+      "batas_minimum": 10,
+      "jenis_pengelolaan": "fisik"
+    },
+    {
+      "product_id": "pulsa-001",
+      "jenis_pengelolaan": "non_fisik"
+    }
+  ]
+}
+```
+
+The `products` array must contain 1–1000 items. The response includes `total`,
+a category `summary`, ordered `predictions`, and `model_version`, using the
+same prediction shape as the single-item endpoint.
+
+For backend integration, send JSON over HTTP to the service base URL and use
+the routes above. For example:
+
+```powershell
+Invoke-RestMethod `
+  -Uri http://localhost:8000/api/v1/clustering/predict `
+  -Method Post `
+  -ContentType application/json `
+  -Body '{"product_id":"sku-001","jumlah_stok":4,"batas_minimum":10,"jenis_pengelolaan":"fisik"}'
+```
+
+If API-key protection is enabled, include `X-API-Key` on clustering requests.
+When backend and ML service run in separate containers, configure the backend
+with the ML service's reachable service name and port rather than
+`localhost`.
+
+## Docker
+
+Run these commands from the repository root, using the ML service directory as
+the build context:
+
+```powershell
+docker build -t warung-sembako-ml-service ./ml-service
+docker run --rm -p 8000:8000 -e PORT=8000 warung-sembako-ml-service
+```
+
+The image uses Python 3.12, installs pinned runtime dependencies, and copies
+only the application and model artifacts. Its health check calls `/health`.
+Set `ML_API_KEY` with a secret-management mechanism when required; do not put
+real keys in source-controlled files.
+
+## Model, behavior, and limitations
+
+- Name/version: `warung_stock_risk_kmeans` / `1.0.0`.
+- Algorithm: K-Means, 3 clusters, random state 42.
+- Inputs: `jumlah_stok`, `batas_minimum`.
+- Derived features: `rasio_stok_minimum = jumlah_stok / batas_minimum` and
+  `selisih_stok = jumlah_stok - batas_minimum`.
+- Mapping: cluster 2 = **Kritis**, cluster 0 = **Waspada**, cluster 1 = **Aman**.
+- The checked-in pickle was trained with scikit-learn 1.9.0. Runtime
+  dependencies are pinned in `requirements.txt`; the artifact is loaded and
+  exercised by the tests.
+- The source dataset referenced in model metadata (`data/dataset.csv`) is not
+  included in this service directory, so model training cannot be reproduced
+  from this repository alone.
+- Non-physical products are excluded from clustering and return
+  **Tidak Berlaku**.
+- The current dataset has 126 physical products with synthetic stock values,
+  and does not include sales or demand history. Cluster assignments should be
+  revalidated with real stock data. The service does not estimate
+  days-until-stockout.
+
+Business-rule finding: the unchanged model classifies `jumlah_stok = 10` and
+`batas_minimum = 10` as **Kritis** (cluster 2). The prediction follows the
+trained K-Means geometry and existing cluster mapping; it is not a direct
+`stok < minimum` rule. In this example `outside_training_range` is false
+because it currently means the distance from the assigned centroid exceeds
+that cluster's stored distance threshold; it is not a raw-feature min/max
+check. Do not change the model, mapping, or classification behavior without a
+product-owner decision. Recommended follow-up: decide whether the business
+expects equality with the minimum to be Kritis or Waspada, then validate that
+policy against real stock data before changing training or classification.

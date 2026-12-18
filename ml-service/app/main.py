@@ -1,6 +1,4 @@
-import os
 from contextlib import asynccontextmanager
-from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
@@ -27,14 +25,13 @@ _HTTP_CODES = {
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    model_path = Path(os.getenv("CLUSTERING_MODEL_PATH", str(MODEL_PATH)))
-    metadata_path = Path(os.getenv("CLUSTERING_METADATA_PATH", str(METADATA_PATH)))
-    predictor = StockClusteringPredictor(model_path, metadata_path)  # load .pkl once
+    predictor = StockClusteringPredictor(MODEL_PATH, METADATA_PATH)
     app.state.predictor = predictor
     set_predictor(predictor)
     try:
         yield
     finally:
+        app.state.predictor = None
         set_predictor(None)
 
 

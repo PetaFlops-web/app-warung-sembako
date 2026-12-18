@@ -6,7 +6,7 @@ from typing import Any, Iterable
 import numpy as np
 import pandas as pd
 
-from app.config import METADATA_PATH, MODEL_PATH, PHYSICAL_VALUE
+from app.config import METADATA_PATH, MODEL_PATH, NON_PHYSICAL_VALUE, PHYSICAL_VALUE
 from app.services.serialization import load_artifact, load_metadata
 
 
@@ -16,6 +16,71 @@ class InputValidationError(ValueError):
     def __init__(self, message: str, field: str | None = None):
         super().__init__(message)
         self.field = field or "message"
+
+
+def _validate_model_metadata(
+    artifact: dict[str, Any],
+    metadata: dict[str, Any],
+) -> None:
+    model = artifact["model"]
+    cluster_mapping = {int(key): value for key, value in artifact["cluster_mapping"].items()}
+    cluster_count = getattr(model, "n_clusters", None)
+    expected_cluster_ids = set(range(cluster_count or 0))
+    metadata_features = metadata.get("feature_names")
+    if not isinstance(metadata_features, dict):
+        metadata_features = {}
+    metadata_hyperparameters = metadata.get("hyperparameters")
+    if not isinstance(metadata_hyperparameters, dict):
+        metadata_hyperparameters = {}
+    cluster_interpretation = metadata.get("cluster_interpretation")
+    if not isinstance(cluster_interpretation, dict):
+        cluster_interpretation = {}
+
+    normalized_algorithm = "".join(
+        character
+        for character in str(metadata.get("algorithm", "")).lower()
+        if character.isalnum()
+    )
+    checks = {
+        "model_name": metadata.get("model_name") == "warung_stock_risk_kmeans",
+        "model_version": str(metadata.get("model_version")) == str(artifact["version"]),
+        "algorithm": normalized_algorithm.startswith("kmeans"),
+        "estimator_type": type(model).__name__ == "KMeans",
+        "n_clusters": metadata.get("n_clusters") == cluster_count,
+        "random_state": getattr(model, "random_state", None)
+        == metadata_hyperparameters.get("random_state"),
+        "input_features": artifact["feature_names"] == ["jumlah_stok", "batas_minimum"]
+        and metadata_features.get("input_features") == artifact["feature_names"],
+        "model_features": artifact["model_features"]
+        == ["rasio_stok_minimum", "selisih_stok"]
+        and metadata_features.get("model_features") == artifact["model_features"],
+    }
+
+    metadata_mapping = cluster_interpretation.get("cluster_mapping", {})
+    try:
+        normalized_metadata_mapping = {
+            int(key): value for key, value in metadata_mapping.items()
+        }
+    except (AttributeError, TypeError, ValueError):
+        normalized_metadata_mapping = {}
+    checks["cluster_mapping"] = normalized_metadata_mapping == cluster_mapping
+    checks["expected_cluster_mapping"] = cluster_mapping == {
+        0: "Waspada",
+        1: "Aman",
+        2: "Kritis",
+    }
+    checks["cluster_ids"] = (
+        cluster_count is not None
+        and set(cluster_mapping) == expected_cluster_ids
+        and len(cluster_mapping) == cluster_count
+    )
+
+    mismatches = [name for name, valid in checks.items() if not valid]
+    if mismatches:
+        raise ValueError(
+            "Model artifact and metadata are inconsistent: "
+            + ", ".join(mismatches)
+        )
 
 
 class StockClusteringPredictor:
@@ -30,6 +95,7 @@ class StockClusteringPredictor:
         self.metadata_path = Path(metadata_path)
         a = load_artifact(self.model_path)
         self.metadata: dict[str, Any] = load_metadata(self.metadata_path)
+        _validate_model_metadata(a, self.metadata)
         self.preprocessor = a["preprocessor"]
         self.model = a["model"]
         self.feature_names: list[str] = a["feature_names"]
@@ -74,8 +140,8 @@ class StockClusteringPredictor:
         idx: list[int] = []
 
         for i, r in enumerate(records):
-            mgmt = r.get("jenis_pengelolaan") or PHYSICAL_VALUE
-            if mgmt != PHYSICAL_VALUE:
+            mgmt = r.get("jenis_pengelolaan", PHYSICAL_VALUE)
+            if mgmt == NON_PHYSICAL_VALUE:
                 results[i] = {
                     "product_id": r.get("product_id"),
                     "cluster_id": None,
@@ -90,6 +156,11 @@ class StockClusteringPredictor:
                     "model_version": self.version,
                 }
                 continue
+            if mgmt != PHYSICAL_VALUE:
+                raise InputValidationError(
+                    "'jenis_pengelolaan' harus 'fisik' atau 'non_fisik'",
+                    field="jenis_pengelolaan",
+                )
             rows.append(self._validate(r))
             idx.append(i)
 

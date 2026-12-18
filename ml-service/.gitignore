@@ -12,10 +12,13 @@ __pycache__/
 
 # Environment variables
 .env
+.env.*
+!.env.example
 
 # Temporary files
 *.log
 .DS_Store
+.pytest_cache/
 
-# Model artifacts (uncomment if models should not be committed)
-# models/*.pkl
+# Keep the versioned model artifacts under models/ tracked.
+.venv-*/

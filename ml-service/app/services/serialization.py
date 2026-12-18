@@ -54,9 +54,12 @@ def load_artifact(model_path: Path | str) -> dict[str, Any]:
 
 
 def load_metadata(metadata_path: Path | str) -> dict[str, Any]:
-    """Load the JSON model metadata file if present."""
+    """Load the required JSON model metadata file."""
     path = Path(metadata_path)
     if not path.is_file():
-        return {}
+        raise FileNotFoundError(f"Model metadata not found: {path}")
     with path.open("r", encoding="utf-8") as fh:
-        return json.load(fh)
+        metadata = json.load(fh)
+    if not isinstance(metadata, dict):
+        raise ValueError(f"Invalid model metadata format in {path}: expected object")
+    return metadata
