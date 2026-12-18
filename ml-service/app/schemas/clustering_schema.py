@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -30,7 +30,7 @@ class ProductClusteringInput(BaseModel):
         default=None,
         description="Minimum stock threshold (> 0)",
     )
-    jenis_pengelolaan: str = Field(
+    jenis_pengelolaan: Literal["fisik", "non_fisik"] = Field(
         default=PHYSICAL_VALUE,
         description="'fisik' for physical goods; non-physical items return 'Tidak Berlaku'",
     )
