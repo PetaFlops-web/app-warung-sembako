@@ -1,5 +1,120 @@
 # Warung Sembako ML Service
 
+**Stock Risk Clustering Model — Warung Sembako Mbak Hesti**
+
+## 1. Latar Belakang Permasalahan
+
+Warung Sembako Mbak Hesti mengelola berbagai jenis produk dengan jumlah persediaan dan kebutuhan pengadaan yang berbeda-beda. Pemilik dan penjaga warung perlu memantau kondisi stok setiap produk agar dapat menentukan barang yang memerlukan perhatian dan merencanakan pengadaan kembali.
+
+Namun, pemantauan persediaan secara manual dapat menyulitkan pengguna ketika mereka harus memeriksa banyak produk sekaligus. Pengguna juga memerlukan cara yang lebih sistematis untuk membedakan produk dengan kondisi persediaan yang masih aman, perlu diperhatikan, atau membutuhkan penanganan lebih lanjut.
+
+Permasalahan tersebut mendorong pengembangan model Machine Learning yang dapat mengelompokkan kondisi persediaan berdasarkan jumlah stok dan batas minimum persediaan setiap produk.
+
+## 2. Permasalahan yang Ingin Diselesaikan
+
+Model ini berfokus pada permasalahan berikut:
+
+1. **Kesulitan mengidentifikasi kondisi persediaan:** Pengguna perlu memeriksa kondisi stok setiap produk untuk mengetahui barang yang membutuhkan perhatian.
+2. **Belum adanya pengelompokan risiko persediaan:** Pengguna membutuhkan klasifikasi yang konsisten untuk membedakan kondisi stok berdasarkan karakteristik persediaannya.
+3. **Kesulitan menentukan prioritas pemantauan:** Pengguna memerlukan informasi yang membantu mereka memprioritaskan produk yang perlu diperiksa atau dipertimbangkan untuk pengadaan kembali.
+4. **Kebutuhan analisis persediaan yang lebih sistematis:** Pengelola warung membutuhkan pendekatan berbasis data untuk mengelompokkan kondisi stok, bukan hanya mengandalkan pemeriksaan manual.
+
+## 3. Solusi yang Dikembangkan
+
+Untuk menjawab permasalahan tersebut, proyek ini mengembangkan model *unsupervised learning* menggunakan algoritma **K-Means Clustering**.
+
+Model mengelompokkan produk berdasarkan karakteristik jumlah stok dan batas minimum persediaan. Model kemudian memetakan setiap kelompok ke dalam tiga kategori risiko agar pengguna lebih mudah memahami kondisi persediaan.
+
+Model menghasilkan tiga kategori berikut:
+
+| Kategori | Interpretasi |
+|---|---|
+| Kritis | Kelompok persediaan dengan karakteristik risiko yang membutuhkan perhatian lebih lanjut. |
+| Waspada | Kelompok persediaan dengan karakteristik yang perlu dipantau. |
+| Aman | Kelompok persediaan dengan karakteristik yang relatif lebih aman. |
+
+Pengelompokan tersebut membantu pengguna mengenali kondisi persediaan dan menentukan prioritas pemeriksaan produk.
+
+## 4. Tujuan Pengembangan Model
+
+Proyek ini memiliki beberapa tujuan utama:
+
+- Mengelompokkan kondisi persediaan produk secara otomatis menggunakan algoritma K-Means Clustering.
+- Menghasilkan tiga kategori risiko persediaan yang mudah dipahami pengguna.
+- Memanfaatkan jumlah stok dan batas minimum persediaan sebagai dasar analisis.
+- Membantu pemilik dan penjaga warung menentukan prioritas pemantauan persediaan.
+- Menyediakan hasil pengelompokan melalui layanan REST API agar backend aplikasi dapat mengakses hasil prediksi.
+
+## 5. Pendekatan Machine Learning
+
+Model menggunakan pendekatan *unsupervised learning* karena proses pengelompokan tidak memerlukan label kategori risiko sebagai target pelatihan.
+
+Algoritma K-Means mengelompokkan data berdasarkan kedekatan karakteristik setiap produk terhadap pusat kelompok (*centroid*).
+
+### Fitur Model
+
+Model menggunakan dua variabel utama:
+
+| Fitur | Deskripsi |
+|---|---|
+| `jumlah_stok` | Jumlah persediaan produk yang tersedia. |
+| `batas_minimum` | Batas minimum persediaan yang ditetapkan untuk produk. |
+
+Model juga membentuk dua fitur turunan:
+
+| Fitur Turunan | Rumus | Deskripsi |
+|---|---|---|
+| `rasio_stok_minimum` | `jumlah_stok / batas_minimum` | Menggambarkan perbandingan jumlah stok dengan batas minimum. |
+| `selisih_stok` | `jumlah_stok - batas_minimum` | Menggambarkan selisih jumlah stok terhadap batas minimum. |
+
+Kombinasi fitur tersebut membantu model mengenali karakteristik kondisi persediaan setiap produk.
+
+## 6. Ruang Lingkup dan Batasan Model
+
+Model ini berfokus pada pengelompokan risiko persediaan berdasarkan kondisi stok yang tersedia. Oleh karena itu, pengguna perlu memahami beberapa batasan berikut:
+
+- Model menggunakan dataset yang terdiri atas 126 produk fisik dengan nilai stok sintetis.
+- Dataset belum mencakup riwayat penjualan dan permintaan produk.
+- Model tidak memprediksi jumlah hari hingga produk kehabisan stok.
+- Model tidak memperkirakan kebutuhan pengadaan berdasarkan pola penjualan.
+- Model tidak menggunakan aturan langsung `jumlah_stok < batas_minimum` untuk menentukan kategori risiko.
+- Model mengikuti karakteristik hasil pelatihan K-Means dan pemetaan kategori setiap cluster.
+- Produk nonfisik tidak mengikuti proses pengelompokan dan memperoleh kategori `Tidak Berlaku`.
+
+Karena dataset masih menggunakan nilai stok sintetis, pengguna perlu memvalidasi kembali hasil pengelompokan menggunakan data persediaan aktual sebelum mengandalkannya sebagai dasar pengambilan keputusan operasional.
+
+## 7. Hasil yang Diharapkan
+
+Melalui model ini, pengguna dapat:
+
+1. Memperoleh kategori risiko persediaan setiap produk secara otomatis.
+2. Mengidentifikasi produk yang membutuhkan perhatian lebih lanjut.
+3. Memprioritaskan pemeriksaan kondisi persediaan.
+4. Memanfaatkan hasil pengelompokan sebagai informasi pendukung dalam pengelolaan stok.
+5. Mengakses hasil analisis melalui integrasi REST API dengan aplikasi utama.
+
+Model ini berfungsi sebagai alat bantu analisis persediaan, bukan sebagai pengganti keputusan pemilik warung dalam menentukan jumlah dan waktu pengadaan barang.
+
+## 8. Informasi Model
+
+| Komponen | Keterangan |
+|---|---|
+| Nama model | `warung_stock_risk_kmeans` |
+| Versi | `1.0.0` |
+| Algoritma | K-Means Clustering |
+| Jumlah cluster | 3 |
+| Random state | 42 |
+| Jumlah data fisik | 126 produk |
+| Jenis pembelajaran | Unsupervised Learning |
+| Framework layanan | FastAPI |
+| Format artefak | Pickle |
+
+---
+
+**Project:** Warung Sembako Mbak Hesti  
+**Learning Path:** Next-Gen AI Engineer  
+**Model:** Warung Stock Risk K-Means
+
 FastAPI service that classifies physical products into stock-risk clusters. It is
 a separate HTTP service from the Warung Sembako backend and frontend.
 
