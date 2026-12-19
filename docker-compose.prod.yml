@@ -6,8 +6,18 @@ services:
       target: prod
     restart: always
 
+  frontend:
+    build:
+      context: ./frontend
+    restart: always
+    expose:
+      - "80"
+
   nginx:
     restart: always
+    depends_on:
+      frontend:
+        condition: service_started
     ports:
       - "80:80"
       - "443:443"
