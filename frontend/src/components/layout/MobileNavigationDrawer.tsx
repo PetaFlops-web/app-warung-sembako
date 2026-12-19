@@ -8,6 +8,7 @@ import {
   LogOut,
   Package,
   Shapes,
+  Users,
   X,
   type LucideIcon,
 } from 'lucide-react';
@@ -26,6 +27,7 @@ const NAV_ICONS: Record<NavigationKey, LucideIcon> = {
   'restock-list': ClipboardList,
   'stock-risk': Activity,
   'ai-assistant': Bot,
+  keepers: Users,
 };
 
 // Props untuk drawer navigasi modal pada viewport mobile.
@@ -225,7 +227,7 @@ export function MobileNavigationDrawer({
               NAVIGASI UTAMA
             </p>
             <ul className="flex flex-col gap-1">
-              {NAVIGATION_ITEMS.map((item) => {
+              {NAVIGATION_ITEMS.filter((item) => !item.ownerOnly || userRole === 'OWNER').map((item) => {
                 // Menandai item navigasi yang sedang aktif.
                 const isActive = item.key === activeNavKey;
                 const Icon = NAV_ICONS[item.key];

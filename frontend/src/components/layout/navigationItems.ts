@@ -6,15 +6,17 @@ export type NavigationKey =
   | 'stock-movements'
   | 'restock-list'
   | 'stock-risk'
-  | 'ai-assistant';
+  | 'ai-assistant'
+  | 'keepers';
 
 // Struktur item navigasi utama aplikasi.
 export interface NavigationItem {
   key: NavigationKey;
   label: string;
+  ownerOnly?: boolean;
 }
 
-// Daftar menu navigasi utama aplikasi untuk OWNER dan KEEPER.
+// Daftar menu navigasi utama aplikasi.
 export const NAVIGATION_ITEMS: readonly NavigationItem[] = [
   { key: 'dashboard', label: 'Dashboard' },
   { key: 'categories', label: 'Kategori' },
@@ -23,4 +25,5 @@ export const NAVIGATION_ITEMS: readonly NavigationItem[] = [
   { key: 'restock-list', label: 'Daftar Restock' },
   { key: 'stock-risk', label: 'Analisis Risiko' },
   { key: 'ai-assistant', label: 'Asisten AI' },
+  { key: 'keepers', label: 'Penjaga', ownerOnly: true },
 ] as const;

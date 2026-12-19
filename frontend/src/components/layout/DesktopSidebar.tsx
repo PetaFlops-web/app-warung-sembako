@@ -7,6 +7,7 @@ import {
   LogOut,
   Package,
   Shapes,
+  Users,
   type LucideIcon,
 } from 'lucide-react';
 import { Button } from '../ui/Button';
@@ -24,6 +25,7 @@ const NAV_ICONS: Record<NavigationKey, LucideIcon> = {
   'restock-list': ClipboardList,
   'stock-risk': Activity,
   'ai-assistant': Bot,
+  keepers: Users,
 };
 
 // Props untuk sidebar navigasi persisten pada tampilan desktop.
@@ -67,7 +69,7 @@ export function DesktopSidebar({
             NAVIGASI UTAMA
           </p>
           <ul className="flex flex-col gap-1">
-            {NAVIGATION_ITEMS.map((item) => {
+            {NAVIGATION_ITEMS.filter((item) => !item.ownerOnly || userRole === 'OWNER').map((item) => {
               // Menandai item navigasi yang sedang aktif.
               const isActive = item.key === activeNavKey;
               const Icon = NAV_ICONS[item.key];

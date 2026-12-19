@@ -15,6 +15,7 @@ import { RestockListPage, type RestockListUiState } from './pages/restock/Restoc
 import { StockMovementPage, type StockMovementUiState } from './pages/stock/StockMovementPage';
 import { StockRiskPage, type StockRiskUiState } from './pages/analytics/StockRiskPage';
 import { AiAssistantPage } from './pages/assistant/AiAssistantPage';
+import { KeeperPage, type KeeperPageUiState } from './pages/keepers/KeeperPage';
 
 type DevPreviewPage =
   | 'login'
@@ -24,7 +25,8 @@ type DevPreviewPage =
   | 'stock'
   | 'restock'
   | 'analytics'
-  | 'assistant';
+  | 'assistant'
+  | 'keepers';
 
 interface DevPreviewConfig {
   page: DevPreviewPage;
@@ -42,6 +44,7 @@ const NAVIGATION_ROUTE_MAP: Record<NavigationKey, string> = {
   'restock-list': '/restock',
   'stock-risk': '/analytics',
   'ai-assistant': '/assistant',
+  keepers: '/keepers',
 };
 
 function getDevPreviewConfig(): DevPreviewConfig | null {
@@ -60,7 +63,8 @@ function getDevPreviewConfig(): DevPreviewConfig | null {
     previewParam !== 'stock' &&
     previewParam !== 'restock' &&
     previewParam !== 'analytics' &&
-    previewParam !== 'assistant'
+    previewParam !== 'assistant' &&
+    previewParam !== 'keepers'
   ) {
     return null;
   }
@@ -189,6 +193,17 @@ function App() {
             isPreviewMode
           />
         );
+      case 'keepers': {
+        const keeperState: KeeperPageUiState = devPreview.productListState;
+        return (
+          <KeeperPage
+            userRole={devPreview.role}
+            userName={devPreview.userName}
+            initialState={keeperState}
+            initialEmpty={devPreview.productIsEmpty}
+          />
+        );
+      }
       case 'login':
       default:
         return <LoginPage />;
@@ -298,6 +313,20 @@ function App() {
         element={
           isAuthenticated && user ? (
             <AiAssistantPage userRole={user.role} userName={user.name} onNavSelect={handleRouteNav} />
+          ) : (
+            <Navigate to="/login" replace />
+          )
+        }
+      />
+      <Route
+        path="/keepers"
+        element={
+          isAuthenticated && user ? (
+            user.role === 'OWNER' ? (
+              <KeeperPage userRole={user.role} userName={user.name} onNavSelect={handleRouteNav} />
+            ) : (
+              <Navigate to="/dashboard" replace />
+            )
           ) : (
             <Navigate to="/login" replace />
           )
