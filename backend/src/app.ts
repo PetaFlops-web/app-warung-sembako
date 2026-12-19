@@ -2,6 +2,7 @@ import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
 import cookieParser from 'cookie-parser'
+import { isS3StorageEnabled, LOCAL_UPLOADS_DIR } from './clients/storage.client.ts'
 import { authRouter } from './routes/auth.route.js'
 import { userRouter } from './routes/user.route.ts'
 import { categoryRouter } from './routes/category.route.js'
@@ -28,6 +29,17 @@ app.use(cors({
 }))
 app.use(express.json())
 app.use(cookieParser())
+
+if (!isS3StorageEnabled()) {
+  app.use(
+    '/uploads',
+    (_req, res, next) => {
+      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin')
+      next()
+    },
+    express.static(LOCAL_UPLOADS_DIR),
+  )
+}
 
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok' })

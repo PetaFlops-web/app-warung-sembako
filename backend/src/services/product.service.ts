@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { ConflictError, ForbiddenError, NotFoundError } from '../expectation/index.ts';
-import { uploadObject, publicUrlFor } from '../clients/storage.client.ts';
+import { deleteObject, uploadObject, publicUrlFor } from '../clients/storage.client.ts';
 import * as categoryService from './category.service.ts';
 import { productRepository } from '../repositories/product.repository.ts';
 import { DEACTIVATED_VISIBILITY_MESSAGE, isOwner, resolveAktifFilter } from '../policies/product.policy.ts';
@@ -108,6 +108,10 @@ export async function createProduct(input: createProductInput, actorId:  number,
 
     return toProductResponse(created);
   } catch (error) {
+    if (imageId) {
+      await deleteObject(imageId).catch(() => {});
+    }
+
     if (isUniqueViolation(error)) {
       throw new ConflictError(DUPLICATE_NAME_MESSAGE);
     }
