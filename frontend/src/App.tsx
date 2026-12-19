@@ -13,8 +13,18 @@ import { ProductPage, type ProductListUiState } from './pages/products/ProductPa
 import { PRODUCTS_DUMMY_PAYLOAD } from './data/mock/products';
 import { RestockListPage, type RestockListUiState } from './pages/restock/RestockListPage';
 import { StockMovementPage, type StockMovementUiState } from './pages/stock/StockMovementPage';
+import { StockRiskPage, type StockRiskUiState } from './pages/analytics/StockRiskPage';
+import { AiAssistantPage } from './pages/assistant/AiAssistantPage';
 
-type DevPreviewPage = 'login' | 'dashboard' | 'categories' | 'products' | 'stock' | 'restock';
+type DevPreviewPage =
+  | 'login'
+  | 'dashboard'
+  | 'categories'
+  | 'products'
+  | 'stock'
+  | 'restock'
+  | 'analytics'
+  | 'assistant';
 
 interface DevPreviewConfig {
   page: DevPreviewPage;
@@ -30,6 +40,8 @@ const NAVIGATION_ROUTE_MAP: Record<NavigationKey, string> = {
   products: '/products',
   'stock-movements': '/stock',
   'restock-list': '/restock',
+  'stock-risk': '/analytics',
+  'ai-assistant': '/assistant',
 };
 
 function getDevPreviewConfig(): DevPreviewConfig | null {
@@ -46,7 +58,9 @@ function getDevPreviewConfig(): DevPreviewConfig | null {
     previewParam !== 'categories' &&
     previewParam !== 'products' &&
     previewParam !== 'stock' &&
-    previewParam !== 'restock'
+    previewParam !== 'restock' &&
+    previewParam !== 'analytics' &&
+    previewParam !== 'assistant'
   ) {
     return null;
   }
@@ -156,6 +170,25 @@ function App() {
             initialProducts={devPreview.productIsEmpty ? [] : PRODUCTS_DUMMY_PAYLOAD.data}
           />
         );
+      case 'analytics': {
+        const riskState: StockRiskUiState = devPreview.productListState;
+        return (
+          <StockRiskPage
+            userRole={devPreview.role}
+            userName={devPreview.userName}
+            initialState={riskState}
+            initialEmpty={devPreview.productIsEmpty}
+          />
+        );
+      }
+      case 'assistant':
+        return (
+          <AiAssistantPage
+            userRole={devPreview.role}
+            userName={devPreview.userName}
+            isPreviewMode
+          />
+        );
       case 'login':
       default:
         return <LoginPage />;
@@ -245,6 +278,26 @@ function App() {
         element={
           isAuthenticated && user ? (
             <RestockListPage userRole={user.role} userName={user.name} onNavSelect={handleRouteNav} />
+          ) : (
+            <Navigate to="/login" replace />
+          )
+        }
+      />
+      <Route
+        path="/analytics"
+        element={
+          isAuthenticated && user ? (
+            <StockRiskPage userRole={user.role} userName={user.name} onNavSelect={handleRouteNav} />
+          ) : (
+            <Navigate to="/login" replace />
+          )
+        }
+      />
+      <Route
+        path="/assistant"
+        element={
+          isAuthenticated && user ? (
+            <AiAssistantPage userRole={user.role} userName={user.name} onNavSelect={handleRouteNav} />
           ) : (
             <Navigate to="/login" replace />
           )

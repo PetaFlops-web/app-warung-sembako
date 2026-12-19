@@ -1,8 +1,16 @@
-import { ArrowLeft, Pencil, Trash2 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import useSWR from 'swr';
+import { ArrowLeft, Bot, Cpu, Pencil, Trash2 } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
+import { getProductStockRisk } from '../../services/analytics.service';
 import type { ProductItem } from '../../types/product';
 import { formatRupiah } from '../../utils/format';
 import { resolveAssetUrl } from '../../utils/asset';
+import {
+  formatStockDifference,
+  formatStockRatioPercent,
+  getRiskBadgePresentation,
+} from '../../utils/risk';
 import { formatStockQuantity, getStockBadgeInfo } from '../../utils/stock';
 
 export interface ProductDetailViewProps {
@@ -23,9 +31,31 @@ export function ProductDetailView({
   onEdit,
   onDelete,
 }: ProductDetailViewProps) {
+  const navigate = useNavigate();
   const isTracked = product.jenis_persediaan === 'fisik';
   const stockBadge = getStockBadgeInfo(product);
   const resolvedImageUrl = resolveAssetUrl(product.gambar_url);
+
+  const {
+    data: productRiskData,
+    isLoading: isProductRiskLoading,
+    error: productRiskError,
+  } = useSWR(
+    !isPreviewMode ? (['analytics-product-risk', product.id] as const) : null,
+    ([, id]) => getProductStockRisk(id),
+  );
+
+  const riskItem = productRiskData?.analisis_risiko ?? null;
+  const riskBadge = riskItem ? getRiskBadgePresentation(riskItem.risk_category) : null;
+  const RiskBadgeIcon = riskBadge?.Icon;
+
+  const handleAskAiForProduct = () => {
+    if (isPreviewMode) {
+      return;
+    }
+    const prompt = `Tolong jelaskan kondisi stok dan risiko habis untuk produk "${product.nama}".`;
+    navigate(`/assistant?q=${encodeURIComponent(prompt)}`);
+  };
 
   return (
     <div className="space-y-6">
@@ -194,10 +224,67 @@ export function ProductDetailView({
             </div>
           )}
 
-          <div className="mt-6 border-t border-border pt-4">
+          <div className="mt-6 rounded-large border border-border bg-surface-subtle p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Cpu className="h-4 w-4 text-primary" aria-hidden="true" />
+                <h3 className="text-label text-text-primary">Perkiraan Risiko Stok</h3>
+              </div>
+
+              {riskBadge && RiskBadgeIcon && (
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-pill px-2.5 py-0.5 text-caption font-semibold ${riskBadge.badgeClass}`}
+                >
+                  <RiskBadgeIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{riskBadge.label}</span>
+                </span>
+              )}
+            </div>
+
+            {isPreviewMode ? (
+              <p className="mt-2 text-caption text-text-secondary">
+                Ringkasan perkiraan risiko stok tersedia saat aplikasi terhubung ke server.
+              </p>
+            ) : isProductRiskLoading && !riskItem ? (
+              <p className="mt-2 text-caption text-text-secondary">
+                Memuat perkiraan risiko stok…
+              </p>
+            ) : productRiskError && !riskItem ? (
+              <p className="mt-2 text-caption text-text-secondary">
+                Perkiraan risiko stok belum tersedia saat ini. Anda masih dapat membuka menu
+                Analisis Risiko atau bertanya ke Asisten AI.
+              </p>
+            ) : riskItem ? (
+              <div className="mt-2.5 space-y-2">
+                <div className="flex flex-wrap gap-x-5 gap-y-1 text-caption text-text-secondary tabular-nums">
+                  <span>
+                    Perbandingan:{' '}
+                    <strong className="text-text-primary">
+                      {formatStockRatioPercent(riskItem.features?.rasio_stok_minimum)}
+                    </strong>
+                  </span>
+                  <span>
+                    Selisih:{' '}
+                    <strong className="text-text-primary">
+                      {formatStockDifference(riskItem.features?.selisih_stok, riskItem.satuan)}
+                    </strong>
+                  </span>
+                </div>
+                <p className="text-caption text-text-secondary">{riskItem.recommendation}</p>
+              </div>
+            ) : null}
+          </div>
+
+          <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-border pt-4">
             <Button variant="secondary" onClick={onBack}>
               Kembali ke daftar
             </Button>
+            {!isPreviewMode && (
+              <Button variant="primary" onClick={handleAskAiForProduct}>
+                <Bot className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Tanya Asisten AI</span>
+              </Button>
+            )}
           </div>
         </div>
       </div>

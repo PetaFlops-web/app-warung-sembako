@@ -1,5 +1,7 @@
 import {
+  Activity,
   ArrowLeftRight,
+  Bot,
   ClipboardList,
   LayoutDashboard,
   LogOut,
@@ -20,6 +22,8 @@ const NAV_ICONS: Record<NavigationKey, LucideIcon> = {
   products: Package,
   'stock-movements': ArrowLeftRight,
   'restock-list': ClipboardList,
+  'stock-risk': Activity,
+  'ai-assistant': Bot,
 };
 
 // Props untuk sidebar navigasi persisten pada tampilan desktop.
