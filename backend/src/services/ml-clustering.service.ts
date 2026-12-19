@@ -2,7 +2,7 @@ import { mlClient } from '../clients/ml.client.ts';
 import { NotFoundError } from '../expectation/index.ts';
 import { productRepository } from '../repositories/product.repository.ts';
 import { toNumber } from '../utils/helpers/product-mapper.ts';
-import { getStockStatus, toApiInventoryType } from '../utils/helpers/stock-status.ts';
+import { getStockStatus, toApiInventoryType, toMlInventoryType } from '../utils/helpers/stock-status.ts';
 import type { ProductRow } from '../types/product.type.ts';
 import type {
   MlClusteringInput,
@@ -30,7 +30,7 @@ function toMlInput(row: ProductRow): MlClusteringInput {
     product_id: row.id,
     jumlah_stok: toNumber(row.stock),
     batas_minimum: toNumber(row.minStock),
-    jenis_pengelolaan: toApiInventoryType(row.inventoryType),
+    jenis_pengelolaan: toMlInventoryType(row.inventoryType),
   };
 }
 

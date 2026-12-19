@@ -1,4 +1,4 @@
-import type { JenisPersediaan, StockStatus } from '../utils/helpers/stock-status.ts';
+import type { JenisPersediaan, MlInventoryType, StockStatus } from '../utils/helpers/stock-status.ts';
 import type { ProductCategoryRef } from './product.type.ts';
 
 export type MlRiskCategory = 'Kritis' | 'Waspada' | 'Aman' | 'Tidak Berlaku';
@@ -8,7 +8,7 @@ export interface MlClusteringInput {
   product_id?: string | null;
   jumlah_stok?: number | null;
   batas_minimum?: number | null;
-  jenis_pengelolaan: JenisPersediaan;
+  jenis_pengelolaan: MlInventoryType;
 }
 
 export interface MlClusteringFeatures {
