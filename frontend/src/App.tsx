@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { ApplicationLayout } from './components/layout/ApplicationLayout';
 import type { NavigationKey } from './components/layout/navigationItems';
@@ -114,11 +114,53 @@ function NotFoundPage({ isAuthenticated }: { isAuthenticated: boolean }) {
 
 function App() {
   const navigate = useNavigate();
+  const location = useLocation();
   const user = useAuthStore((state) => state.user);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const isLoading = useAuthStore((state) => state.isLoading);
   const initialize = useAuthStore((state) => state.initialize);
   const devPreview = getDevPreviewConfig();
+
+  useEffect(() => {
+    const brand = 'Warung Sembako Mbak Hesti';
+    const pathname = location.pathname.replace(/\/+$/, '') || '/';
+
+    if (pathname === '/login') {
+      document.title = `Login | ${brand}`;
+      return;
+    }
+
+    const routeTitles: Record<string, string> = {
+      '/dashboard': 'Dashboard',
+      '/categories': 'Kategori',
+      '/products': 'Produk',
+      '/stock': 'Pergerakan Stok',
+      '/restock': 'Daftar Restock',
+      '/analytics': 'Analisis Risiko Stok',
+      '/assistant': 'Asisten AI',
+      '/keepers': 'Penjaga',
+    };
+    const pageTitle = routeTitles[pathname];
+
+    if (!pageTitle) {
+      document.title = brand;
+      return;
+    }
+
+    if (isLoading) {
+      document.title = `${pageTitle} | ${brand}`;
+      return;
+    }
+
+    const roleLabel =
+      isAuthenticated && user?.role === 'OWNER'
+        ? 'Owner'
+        : isAuthenticated && user?.role === 'KEEPER'
+          ? 'Penjaga'
+          : null;
+
+    document.title = roleLabel ? `${pageTitle} | ${roleLabel}` : `${pageTitle} | ${brand}`;
+  }, [isAuthenticated, isLoading, location.pathname, user?.role]);
 
   // Memulihkan sesi autentikasi hanya pada mode aplikasi normal, bukan saat DEV preview aktif.
   useEffect(() => {
