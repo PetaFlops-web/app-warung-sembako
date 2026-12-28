@@ -38,17 +38,21 @@ backend/
 │   ├── routes/            # Definisi routing Express (/api/*)
 │   ├── schemas/           # Skema validasi request Zod
 │   ├── services/          # Logika bisnis utama, ML clustering, AI Assistant & tools
+│   ├── swagger/           # Spesifikasi OpenAPI 3.0.3 dan setup Swagger UI (/docs & /api/docs)
 │   ├── types/             # Definisi tipe TypeScript (DTO, query, request)
 │   ├── utils/             # Helper query, token manager, mapper respons, error Prisma
 │   ├── app.ts             # Inisialisasi aplikasi Express & middleware global
 │   └── server.ts          # Entry point HTTP server & graceful shutdown
 ├── .env.example           # Contoh konfigurasi environment variable
 ├── Dockerfile             # Image container dev & production
+├── openapi.json           # Spesifikasi OpenAPI 3.0.3 statis (export dari src/swagger)
 ├── package.json
 └── prisma7.config.ts      # Konfigurasi Prisma 7 CLI & datasource migrasi
 ```
 
 ## Endpoint
+
+Dokumentasi OpenAPI 3.0.3 interaktif (Swagger UI) tersedia di `/docs` dan `/api/docs`, sedangkan spesifikasi JSON tersedia di `/docs.json`, `/api/docs.json`, serta file statis [openapi.json](openapi.json).
 
 Semua endpoint API berada di bawah prefix `/api`. Endpoint terproteksi memerlukan header `Authorization: Bearer <token_akses>`. Status akun `isActive` diperiksa langsung ke database pada setiap permintaan terproteksi.
 
